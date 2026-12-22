@@ -78,6 +78,7 @@ const AddMicroAppDialog = ({
       releaseNotes: "",
       iconUrl: "",
       downloadUrl: "",
+      checksum: undefined as string | undefined,
     },
     roles: [] as string[],
     allowedFunctions: [] as string[],
@@ -214,6 +215,7 @@ const AddMicroAppDialog = ({
         releaseNotes: "",
         iconUrl: "",
         downloadUrl: "",
+        checksum: undefined,
       },
       roles: [],
       allowedFunctions: [],
@@ -279,7 +281,11 @@ const AddMicroAppDialog = ({
       } else if (type === "zip") {
         setFormData((prev) => ({
           ...prev,
-          version: { ...prev.version, downloadUrl: result.url },
+          version: {
+            ...prev.version,
+            downloadUrl: result.url,
+            checksum: result.checksum,
+          },
         }));
       }
 

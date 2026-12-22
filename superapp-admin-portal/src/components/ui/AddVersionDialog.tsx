@@ -122,6 +122,7 @@ const AddVersionDialog = ({
       setLoading(true);
 
       let finalDownloadUrl = formData.downloadUrl;
+      let checksum: string | undefined;
 
       // Upload file if pending
       if (pendingFile) {
@@ -131,6 +132,7 @@ const AddVersionDialog = ({
         await new Promise((res) => setTimeout(res, 0));
         const result = await apiService.uploadFile(pendingFile);
         finalDownloadUrl = result.url;
+        checksum = result.checksum;
         setPendingFile(undefined);
         showNotification("Package uploaded successfully!", "success");
   setUploadProgress(100);
@@ -145,6 +147,7 @@ const AddVersionDialog = ({
         releaseNotes: formData.releaseNotes,
         iconUrl: microApp.iconUrl,
         downloadUrl: finalDownloadUrl,
+        checksum,
       };
 
       await microAppsService.addVersion(microApp.appId, newVersion);

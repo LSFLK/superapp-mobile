@@ -112,3 +112,11 @@ jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(() => Promise.resolve(true)),
 }));
 
+// Mock expo-crypto with real hashing
+jest.mock('expo-crypto', () => ({
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  digest: async (_algorithm, bytes) => {
+    const { createHash } = jest.requireActual('crypto');
+    return new Uint8Array(createHash('sha256').update(bytes).digest()).buffer;
+  },
+}));

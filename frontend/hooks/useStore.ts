@@ -38,7 +38,7 @@ export const useStore = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filteredApps, setFilteredApps] = useState(apps);
   const [installationQueue, setInstallationQueue] = useState<
-    { appId: string; downloadUrl: string }[]
+    { appId: string; downloadUrl: string; checksum?: string }[]
   >([]);
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
 
@@ -95,7 +95,8 @@ export const useStore = () => {
           dispatch,
           currentItem.appId,
           currentItem.downloadUrl,
-          logout
+          logout,
+          currentItem.checksum
         );
 
         if (isMountedRef.current) {
@@ -120,7 +121,11 @@ export const useStore = () => {
     processQueue();
   }, [installationQueue, isProcessingQueue, dispatch]);
 
-  const handleDownload = (appId: string, downloadUrl: string) => {
+  const handleDownload = (
+    appId: string,
+    downloadUrl: string,
+    checksum?: string
+  ) => {
     if (!accessToken) {
       setShowModal(true);
       return;
@@ -132,7 +137,10 @@ export const useStore = () => {
     const isCurrentlyDownloading = activeDownloadsRef.current.has(appId);
 
     if (!isAlreadyQueued && !isCurrentlyDownloading) {
-      setInstallationQueue((prev) => [...prev, { appId, downloadUrl }]);
+      setInstallationQueue((prev) => [
+        ...prev,
+        { appId, downloadUrl, checksum },
+      ]);
       dispatch({ type: "ADD_DOWNLOADING_APP", payload: appId });
     }
   };

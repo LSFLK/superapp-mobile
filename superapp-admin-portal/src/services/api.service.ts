@@ -179,7 +179,7 @@ class ApiService {
   /**
    * Upload file
    */
-  async uploadFile(file: File): Promise<{ url: string }> {
+  async uploadFile(file: File): Promise<{ url: string; checksum?: string }> {
     try {
       // E2E/dev bypass: if running tests and auth bypass is enabled, avoid real network
   const bypass =
@@ -253,7 +253,7 @@ class ApiService {
       }
 
       const result = await response.json();
-      return { url: result.downloadUrl };
+      return { url: result.downloadUrl, checksum: result.checksum };
     } catch (error) {
       console.error("Upload error:", error);
       throw error;

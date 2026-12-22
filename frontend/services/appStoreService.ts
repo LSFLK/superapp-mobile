@@ -23,6 +23,7 @@ import {
   readAsStringAsync,
   writeAsStringAsync,
 } from "expo-file-system";
+import { CryptoDigestAlgorithm, digest } from "expo-crypto";
 import JSZip from "jszip";
 import { AppDispatch, store } from "@/context/store";
 import {
@@ -53,7 +54,8 @@ export const downloadMicroApp = async (
   dispatch: AppDispatch,
   appId: string,
   downloadUrl: string | null,
-  onLogout: () => Promise<void>
+  onLogout: () => Promise<void>,
+  checksum: string | undefined
 ) => {
   try {
     dispatch(addDownloading(appId)); // Downloading status for indicator
@@ -63,7 +65,7 @@ export const downloadMicroApp = async (
       return;
     }
 
-    await downloadAndSaveFile(appId, downloadUrl); // Download react production build
+    await downloadAndSaveFile(appId, downloadUrl, checksum); // Download react production build
     await unzipFile(dispatch, appId); // Unzip downloaded zip file
     await UpdateUserConfiguration(appId, DOWNLOADED, onLogout); // Update user configurations
   } catch {
@@ -74,7 +76,43 @@ export const downloadMicroApp = async (
   }
 };
 
-const downloadAndSaveFile = async (appId: string, downloadUrl: string) => {
+// Rejects a package that differs from the one uploaded, before it is extracted
+const verifyChecksum = async (
+  appId: string,
+  fileUri: string,
+  checksum: string | undefined
+) => {
+  if (!checksum) {
+    // Uploaded before checksums were recorded
+    console.warn(`[appStoreService] No checksum to verify ${appId} with`);
+    return;
+  }
+
+  const content = await readAsStringAsync(fileUri, {
+    encoding: EncodingType.Base64,
+  });
+  const bytes = Uint8Array.from(atob(content), (char) => char.charCodeAt(0));
+  const actual = await sha256(bytes);
+
+  if (actual !== checksum) {
+    await deleteAsync(fileUri, { idempotent: true });
+    console.error(`[appStoreService] Checksum of ${appId} does not match`);
+    throw new Error("Checksum does not match");
+  }
+};
+
+const sha256 = async (bytes: Uint8Array) => {
+  const hash = await digest(CryptoDigestAlgorithm.SHA256, bytes);
+  return Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+};
+
+const downloadAndSaveFile = async (
+  appId: string,
+  downloadUrl: string,
+  checksum: string | undefined
+) => {
   const fileName = `${appId}.zip`;
   const customDir = `${documentDirectory}${MICRO_APP_STORAGE_DIR}/micro-apps/`;
 
@@ -92,6 +130,7 @@ const downloadAndSaveFile = async (appId: string, downloadUrl: string) => {
     // "x-jwt-assertion": `${accessToken}`, // for local development only
   };
   await downloadAsync(downloadUrl, fileUri, { headers });
+  await verifyChecksum(appId, fileUri, checksum);
 };
 
 const unzipFile = async (dispatch: AppDispatch, appId: string) => {
@@ -303,7 +342,8 @@ export const loadMicroAppDetails = async (
               dispatch,
               app.appId,
               app.versions?.[0]?.downloadUrl,
-              onLogout
+              onLogout,
+              app.versions?.[0]?.checksum
             );
           }
 

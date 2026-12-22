@@ -146,7 +146,8 @@ export const useMyApps = () => {
               dispatch,
               appId,
               appData.versions?.[0]?.downloadUrl,
-              logout
+              logout,
+              appData.versions?.[0]?.checksum
             );
             updatedApps.push({
               ...appData,

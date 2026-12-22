@@ -487,9 +487,12 @@ Uploads a file (binary data) to the system.
 ```json
 {
   "message": "File uploaded successfully.",
-  "downloadUrl": "http://localhost:9090/public/micro-app-files/download/myfile.zip"
+  "downloadUrl": "http://localhost:9090/public/micro-app-files/download/myfile.zip",
+  "checksum": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
 }
 ```
+
+`checksum` is the SHA-256 of the file. Send it as `checksum` when creating the micro app version, so that the mobile app can verify the package it downloads. A version saved without it is installed unverified.
 
 ---
 

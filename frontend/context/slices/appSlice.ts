@@ -28,6 +28,7 @@ export type Version = {
   build: number;
   releaseNotes: string;
   downloadUrl: string;
+  checksum?: string;
   iconUrl: string;
 };
 

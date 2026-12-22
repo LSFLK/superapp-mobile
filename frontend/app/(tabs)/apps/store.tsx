@@ -108,7 +108,11 @@ const Store = () => {
                   installationQueue.some((i) => i.appId === item.appId)
                 }
                 onDownload={() =>
-                  handleDownload(item.appId, item.versions[0].downloadUrl)
+                  handleDownload(
+                    item.appId,
+                    item.versions[0].downloadUrl,
+                    item.versions[0].checksum
+                  )
                 }
                 onRemove={() => handleRemoveMicroApp(item.appId)}
               />
