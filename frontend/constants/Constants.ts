@@ -73,6 +73,7 @@ export const NOT_DOWNLOADED = "not-downloaded";
 export const USER_CONFIGURATIONS = "user-configurations";
 export const APP_LIST_CONFIG_KEY = "superapp.apps.list";
 export const USER_INFO = "user-info";
+export const LANGUAGE_KEY = "app-language";
 export const LAST_ACTIVE_PATH_KEY = "last-active-path";
 export const EVENTS_STORAGE_KEY = "cached_events_feed";
 export const EVENTS_TIMESTAMP_KEY = "cached_events_timestamp";

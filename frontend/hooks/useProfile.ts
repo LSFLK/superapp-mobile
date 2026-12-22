@@ -24,6 +24,7 @@ import { jwtDecode } from "jwt-decode";
 import { DecodedAccessToken } from "@/types/decodeAccessToken.types";
 import { BasicUserInfo } from "@/types/basicUserInfo.types";
 import { performLogout } from "@/utils/performLogout";
+import i18n from "@/utils/i18n";
 
 /**
  * Hook for managing profile/user authentication state
@@ -75,12 +76,12 @@ export const useProfile = () => {
 
   const handleLogout = useCallback(() => {
     Alert.alert(
-      "Confirm Sign Out",
-      "Are you sure you want to sign out from this app?",
+      i18n.t("profile.confirmSignOutTitle"),
+      i18n.t("profile.confirmSignOut"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: i18n.t("common.cancel"), style: "cancel" },
         {
-          text: "Sign Out",
+          text: i18n.t("common.signOut"),
           style: "destructive",
           onPress: async () => {
             await dispatch(performLogout());

@@ -21,7 +21,7 @@ import {
   isIos,
 } from "@/constants/Constants";
 import { MicroAppParams } from "@/types/navigation";
-import { injectedJavaScript } from "@/utils/bridge";
+import { getInjectedJavaScript } from "@/utils/bridge";
 import { documentDirectory } from "expo-file-system";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -37,10 +37,12 @@ import {
 import prompt from "react-native-prompt-android";
 import { WebView } from "react-native-webview";
 import { useMicroApp } from "@/hooks/useMicroApp";
+import { Trans, useTranslation } from "react-i18next";
 
 WebBrowser.maybeCompleteAuthSession();
 
 const MicroApp = () => {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<MicroAppParams>();
   const { webViewUri, appName, displayMode } = params;
   
@@ -68,7 +70,7 @@ const MicroApp = () => {
   const renderWebView = (webViewUri: string) => {
     // Check if web view uri is available
     if (!webViewUri) {
-      Alert.alert("Error", "React app not found. Please unzip the file first.");
+      Alert.alert(t("common.error"), t("microApp.notFound"));
       return <NotFound />;
     }
 
@@ -77,26 +79,26 @@ const MicroApp = () => {
         {hasError ? (
           isDeveloper ? (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorTitle}>Failed to load the app</Text>
+              <Text style={styles.errorTitle}>{t("microApp.devErrorTitle")}</Text>
               <Text style={styles.errorMessage}>
-                Please check if your development server is running on{" "}
-                <Text style={styles.bold}>{webViewUri}</Text>, or click the
-                header <Text style={styles.bold}>App URL</Text> section to enter
-                a valid development server URL.
+                <Trans
+                  i18nKey="microApp.devError"
+                  values={{ url: webViewUri }}
+                  components={{ bold: <Text style={styles.bold} /> }}
+                />
               </Text>
               <TouchableOpacity
                 onPress={reloadWebView}
                 style={styles.retryButton}
               >
-                <Text style={styles.retryText}>Try Again</Text>
+                <Text style={styles.retryText}>{t("microApp.tryAgain")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorTitle}>Something went wrong</Text>
+              <Text style={styles.errorTitle}>{t("microApp.errorTitle")}</Text>
               <Text style={styles.errorMessage}>
-                We encountered an issue while loading the app. Please try again
-                later.
+                {t("microApp.error")}
               </Text>
             </View>
           )
@@ -121,7 +123,7 @@ const MicroApp = () => {
               onShouldStartLoadWithRequest={() => true}
               domStorageEnabled
               webviewDebuggingEnabled={isDeveloper}
-              injectedJavaScriptBeforeContentLoaded={injectedJavaScript}
+              injectedJavaScriptBeforeContentLoaded={getInjectedJavaScript()}
             />
           </View>
         )}
@@ -144,15 +146,15 @@ const MicroApp = () => {
                 onPressIn={() => {
                   if (isIos) {
                     Alert.prompt(
-                      "App URL",
-                      "Enter App URL",
+                      t("microApp.appUrl"),
+                      t("microApp.enterAppUrl"),
                       [
                         {
-                          text: "Cancel",
+                          text: t("common.cancel"),
                           style: "cancel",
                         },
                         {
-                          text: "OK",
+                          text: t("common.ok"),
                           onPress: (value) => {
                             handleChangeWebUri(value);
                           },
@@ -163,16 +165,16 @@ const MicroApp = () => {
                     );
                   } else {
                     prompt(
-                      "App URL",
-                      "Enter App URL",
+                      t("microApp.appUrl"),
+                      t("microApp.enterAppUrl"),
                       [
                         {
-                          text: "Cancel",
+                          text: t("common.cancel"),
                           onPress: () => console.log("Cancel Pressed"),
                           style: "cancel",
                         },
                         {
-                          text: "OK",
+                          text: t("common.ok"),
                           onPress: (value) => {
                             handleChangeWebUri(value);
                           },
@@ -189,7 +191,7 @@ const MicroApp = () => {
                 }}
                 hitSlop={20}
               >
-                <Text style={styles.headerText}>App URL</Text>
+                <Text style={styles.headerText}>{t("microApp.appUrl")}</Text>
               </TouchableOpacity>
             ) : null,
         }}
@@ -201,7 +203,7 @@ const MicroApp = () => {
               onScan={handleQRScan}
               message={
                 isTotp
-                  ? "We need access to your camera to scan QR codes for generating one-time passwords (TOTP) for secure authentication. This will allow you to easily log in to your accounts."
+                  ? t("camera.totpMessage")
                   : undefined
               }
             />

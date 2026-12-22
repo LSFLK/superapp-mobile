@@ -22,8 +22,10 @@ import { useRouter } from "expo-router";
 import Constants from "expo-constants";
 import { Colors } from "@/constants/Colors";
 import SignInMessage from "@/components/SignInMessage";
+import { useTranslation } from "react-i18next";
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme() ?? "light";
   const styles = createStyles(colorScheme);
   const router = useRouter();
@@ -41,11 +43,11 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.container} edges={['left','right']}>
       <View style={styles.content}>
         <View style={styles.card}>
-          <SignInMessage message="Please sign in to continue using the app" />
+          <SignInMessage />
         </View>
       </View>
       <View style={styles.footer}>
-        <Text style={styles.versionText}>version {version}</Text>
+        <Text style={styles.versionText}>{t("common.version", { version })}</Text>
       </View>
     </SafeAreaView>
   );

@@ -64,6 +64,15 @@ Before setting up the project, ensure you have the following installed:
    npm start
    ```
 
+## 🌐 Languages
+
+The app is available in English, Sinhala and Tamil. On first launch it asks for a language, suggesting the device language. The user can change it later in **Profile > Language**. The choice is saved on the device and is kept after signing out.
+
+- Texts are in `locales/<code>.json`. `en.json` is the source, and a missing key falls back to it.
+- Use `t("section.key")` from `useTranslation()` in components, and `i18n.t()` from `utils/i18n.ts` elsewhere. An unknown key is a type error.
+- To add a language, create its file in `locales/`, then add it to `LANGUAGES` and `LAZY_BUNDLES` in `utils/i18n.ts`.
+- Micro apps read the choice through the bridge: see `requestLanguagePreference()` in the [bridge guide](../docs/microapp-developer/bridge-api.md#language-preference).
+
 ## 🚀 Deployment
 
 ### Build Process

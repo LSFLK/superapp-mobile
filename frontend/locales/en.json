@@ -1,0 +1,126 @@
+{
+  "common": {
+    "error": "Error",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "back": "Back",
+    "continue": "Continue",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "remove": "Remove",
+    "version": "version {{version}}",
+    "searchApps": "Search apps...",
+    "clearSearch": "Clear search",
+    "noApps": "No apps found"
+  },
+  "language": {
+    "title": "Language",
+    "choose": "Choose your language",
+    "changeLater": "You can change this later in your profile."
+  },
+  "tabs": {
+    "feed": "Feed",
+    "myApps": "My Apps",
+    "profile": "Profile",
+    "store": "Store"
+  },
+  "feed": {
+    "events": "Events",
+    "news": "News",
+    "empty": "No News or Events Available",
+    "emptyHint": "Visit the <nav>My Apps</nav> to access and download apps",
+    "newsLabel": "NEWS",
+    "readMore": "Read More",
+    "moreInfo": "More Info",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "dayLeft": "1 day left",
+    "daysLeft": "{{days}} days left",
+    "happeningNow": "HAPPENING NOW",
+    "upcoming": "UPCOMING",
+    "ended": "ENDED"
+  },
+  "apps": {
+    "emptyHint": "Visit the <nav>Store</nav> to download apps",
+    "noMatches": "No matching apps found",
+    "version": "Version {{version}}",
+    "get": "Get",
+    "syncing": "Syncing Apps...",
+    "syncingWait": "Please wait while we sync your apps",
+    "removing": "Removing {{name}}",
+    "downloading": "Downloading {{name}}",
+    "confirmRemovalTitle": "Confirm Removal",
+    "confirmRemoval": "Are you sure you want to remove this app?",
+    "initErrorTitle": "Initialization Error",
+    "initError": "An error occurred while setting up the app. Please restart and try again.",
+    "installFailed": "Installation failed try again later",
+    "emptyDownloadUrl": "Download URL is empty.",
+    "downloadFailed": "Failed to download or save the file.",
+    "zipMissing": "ZIP file not found or is empty.",
+    "unzipFailed": "Failed to unzip file: {{reason}}",
+    "indexMissing": "index.html not found after unzipping.",
+    "configUnreadable": "Failed to parse microapp.json.",
+    "configMissing": "microapp configs not found after unzipping.",
+    "removeFailed": "Failed to remove the app."
+  },
+  "profile": {
+    "name": "Name",
+    "email": "Email",
+    "signingOut": "Signing Out...",
+    "confirmSignOutTitle": "Confirm Sign Out",
+    "confirmSignOut": "Are you sure you want to sign out from this app?"
+  },
+  "auth": {
+    "required": "Sign in Required",
+    "message": "Please sign in to continue using the app",
+    "storeMessage": "To view available apps in the Store, please sign in",
+    "signedOutTitle": "Logout Successful",
+    "signedOut": "You have been logged out successfully.",
+    "signOutErrorTitle": "Error Logging Out",
+    "signOutError": "We could not log you out from Asgardeo at this moment. Please try again later.",
+    "networkErrorTitle": "Network Error",
+    "networkError": "Check your connection and try again.",
+    "internetError": "Please check your internet connection and try again.",
+    "authorizationFailed": "Authorization failed. Please restart the app and try again. If the issue persists, log in again and try once more."
+  },
+  "update": {
+    "title": "Update Required",
+    "message": "A new version of the app is available. Please update to continue using all features.",
+    "action": "Update Now"
+  },
+  "notFound": {
+    "title": "Oops!",
+    "message": "This screen doesn't exist.",
+    "goHome": "Go to home screen!"
+  },
+  "camera": {
+    "title": "Camera Access Needed",
+    "message": "This app requires access to your camera to scan QR codes.",
+    "totpMessage": "We need access to your camera to scan QR codes for generating one-time passwords (TOTP) for secure authentication. This will allow you to easily log in to your accounts.",
+    "flip": "Flip Camera"
+  },
+  "microApp": {
+    "notFound": "React app not found. Please unzip the file first.",
+    "devErrorTitle": "Failed to load the app",
+    "devError": "Please check if your development server is running on <bold>{{url}}</bold>, or click the header <bold>App URL</bold> section to enter a valid development server URL.",
+    "tryAgain": "Try Again",
+    "errorTitle": "Something went wrong",
+    "error": "We encountered an issue while loading the app. Please try again later.",
+    "appUrl": "App URL",
+    "enterAppUrl": "Enter App URL"
+  },
+  "months": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec"
+  }
+}

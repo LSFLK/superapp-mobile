@@ -24,12 +24,13 @@ import { Platform, View } from "react-native";
 import { Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 type TabType = {
   name: string;
   options: {
     headerShown: boolean;
-    title: string;
+    title: "tabs.feed" | "tabs.myApps" | "tabs.profile";
     icon: keyof typeof Ionicons.glyphMap;
     iconFocused: keyof typeof Ionicons.glyphMap;
     href: Href | null;
@@ -41,7 +42,7 @@ const tabs: TabType[] = [
     name: "index",
     options: {
       headerShown: true,
-      title: "Feed",
+      title: "tabs.feed",
       icon: "layers-outline",
       iconFocused: "layers-sharp",
       href: "/",
@@ -51,7 +52,7 @@ const tabs: TabType[] = [
     name: "apps",
     options: {
       headerShown: false,
-      title: "My Apps",
+      title: "tabs.myApps",
       icon: "apps-outline",
       iconFocused: "apps",
       href: "/apps",
@@ -61,7 +62,7 @@ const tabs: TabType[] = [
     name: "profile",
     options: {
       headerShown: true,
-      title: "Profile",
+      title: "tabs.profile",
       icon: "person-circle-outline",
       iconFocused: "person-circle",
       href: "/profile",
@@ -70,6 +71,7 @@ const tabs: TabType[] = [
 ];
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   // Load last active tab and navigate to it
   useRestoreLastTab();
   const insets = useSafeAreaInsets();
@@ -110,7 +112,7 @@ export default function TabLayout() {
             options={{
               tabBarAccessibilityLabel: `tab_${tab.name}`,
               headerShown: tab.options.headerShown,
-              title: tab.options.title,
+              title: t(tab.options.title),
               headerTitleAllowFontScaling: false,
               href: tab.options.href,
               tabBarIcon: ({ focused, color }) => (

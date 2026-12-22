@@ -15,6 +15,7 @@
 // under the License.
 
 import { useEffect, useRef, useState } from "react";
+import i18n from "@/utils/i18n";
 import { Alert } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/context/store";
@@ -103,7 +104,7 @@ export const useStore = () => {
         }
       } catch (error) {
         console.error("Installation failed:", error);
-        Alert.alert("Error", "Installation failed try again later");
+        Alert.alert(i18n.t("common.error"), i18n.t("apps.installFailed"));
         setInstallationQueue((prev) => prev.slice(1));
         dispatch({
           type: "REMOVE_DOWNLOADING_APP",
@@ -139,12 +140,12 @@ export const useStore = () => {
 
   const handleRemoveMicroApp = async (appId: string) => {
     Alert.alert(
-      "Confirm Removal",
-      "Are you sure you want to remove this app?",
+      i18n.t("apps.confirmRemovalTitle"),
+      i18n.t("apps.confirmRemoval"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: i18n.t("common.cancel"), style: "cancel" },
         {
-          text: "Remove",
+          text: i18n.t("common.remove"),
           style: "destructive",
           onPress: async () => {
             await removeMicroApp(dispatch, appId, logout);

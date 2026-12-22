@@ -17,8 +17,10 @@ import { Text, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { Colors } from "@/constants/Colors";
+import { useTranslation } from "react-i18next";
 
 const NotFound = () => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
 
   return (
@@ -42,7 +44,7 @@ const NotFound = () => {
             fontWeight: 700,
           }}
         >
-          This screen doesn't exist.
+          {t("notFound.message")}
         </Text>
         <Link
           href="/"
@@ -55,7 +57,7 @@ const NotFound = () => {
               color: Colors[colorScheme ?? "light"].text,
             }}
           >
-            Go to home screen!
+            {t("notFound.goHome")}
           </Text>
         </Link>
       </SafeAreaView>

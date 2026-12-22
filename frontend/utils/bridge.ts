@@ -14,6 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 import { BRIDGE_REGISTRY, getRequestMethod, getResolveMethod, getRejectMethod, getHelperMethod } from './bridgeRegistry';
+import { getLanguage } from './i18n';
 
 /**
  * This module auto-generates JavaScript code that gets injected into WebViews
@@ -126,3 +127,11 @@ export const generateInjectedJavaScript = () => {
 };
 
 export const injectedJavaScript = generateInjectedJavaScript();
+
+/**
+ * Bridge script plus the current language, so that a micro app can read
+ * window.nativeLanguagePreference right away and after every page load
+ */
+export const getInjectedJavaScript = () =>
+  `${injectedJavaScript}
+  window.nativeLanguagePreference = ${JSON.stringify(getLanguage())};`;

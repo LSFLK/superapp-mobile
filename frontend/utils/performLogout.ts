@@ -28,6 +28,7 @@ import { clearAuthDataFromSecureStore } from "@/utils/authTokenStore";
 import { clearAllExchangedTokens } from "@/utils/exchangedTokenStore";
 import { unregisterDeviceToken } from "@/services/notificationApiService";
 import { getDevicePushToken } from "@/services/notificationService";
+import i18n from "@/utils/i18n";
 
 // Logout user
 export const performLogout = createAsyncThunk(
@@ -63,11 +64,11 @@ export const performLogout = createAsyncThunk(
       await AsyncStorage.removeItem(USER_INFO);
 
       Alert.alert(
-        "Logout Successful",
-        "You have been logged out successfully.",
+        i18n.t("auth.signedOutTitle"),
+        i18n.t("auth.signedOut"),
         [
           {
-            text: "OK",
+            text: i18n.t("common.ok"),
             onPress: () => {
               router.dismissAll();
               router.replace(ScreenPaths.LOGIN);
