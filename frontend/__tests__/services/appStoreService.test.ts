@@ -34,7 +34,8 @@ jest.mock('expo-file-system', () => ({
   downloadAsync: jest.fn(),
   readAsStringAsync: jest.fn(),
   writeAsStringAsync: jest.fn(),
-  deleteAsync: jest.fn(),
+  deleteAsync: jest.fn().mockResolvedValue(undefined),
+  moveAsync: jest.fn(),
   EncodingType: {
     Base64: 'base64',
   },
@@ -103,7 +104,7 @@ describe('appStoreService', () => {
       const downloadUrl = 'http://test.com/app.zip';
 
       (FileSystem.getInfoAsync as jest.Mock).mockResolvedValue({ exists: false });
-      (FileSystem.downloadAsync as jest.Mock).mockResolvedValue({ uri: 'file://zip' });
+      (FileSystem.downloadAsync as jest.Mock).mockResolvedValue({ uri: 'file://zip', status: 200 });
       (FileSystem.readAsStringAsync as jest.Mock).mockResolvedValue('base64zip');
 
       const mockZip = {
@@ -153,7 +154,7 @@ describe('appStoreService', () => {
       await downloadMicroApp(mockDispatch, 'app-id', 'http://url', mockLogout);
 
       expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to download or save the file.');
-      expect(UpdateUserConfiguration).toHaveBeenCalledWith('app-id', 'not-downloaded', mockLogout);
+      expect(UpdateUserConfiguration).not.toHaveBeenCalled();
     });
   });
 

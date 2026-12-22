@@ -20,6 +20,7 @@ import {
   EncodingType,
   getInfoAsync,
   makeDirectoryAsync,
+  moveAsync,
   readAsStringAsync,
   writeAsStringAsync,
 } from "expo-file-system";
@@ -49,6 +50,22 @@ import { UpdateUserConfiguration } from "./userConfigService";
 const findApp = (appId: string) =>
   store.getState().apps.apps.find((app) => app.appId === appId);
 
+const DOWNLOAD_ATTEMPTS = 3;
+const RETRY_BASE_DELAY_MS = 1000;
+
+// Runs an operation again after a growing delay when it fails, for unstable connections
+const withRetry = async <T>(operation: () => Promise<T>): Promise<T> => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt >= DOWNLOAD_ATTEMPTS) throw error;
+      const delay = RETRY_BASE_DELAY_MS * 2 ** (attempt - 1);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+};
+
 // File handle services
 export const downloadMicroApp = async (
   dispatch: AppDispatch,
@@ -56,7 +73,8 @@ export const downloadMicroApp = async (
   downloadUrl: string | null,
   onLogout: () => Promise<void>
 ) => {
-  const isUpdate = findApp(appId)?.status === DOWNLOADED;
+  // Two downloads of the same app would write to the same files
+  if (store.getState().apps.downloading.includes(appId)) return;
 
   try {
     dispatch(addDownloading(appId)); // Downloading status for indicator
@@ -68,15 +86,27 @@ export const downloadMicroApp = async (
 
     await downloadAndSaveFile(appId, downloadUrl); // Download react production build
     await unzipFile(dispatch, appId, downloadUrl); // Unzip downloaded zip file
-    await UpdateUserConfiguration(appId, DOWNLOADED, onLogout); // Update user configurations
+    await saveInstalledApp(appId, onLogout); // Update user configurations
   } catch {
-    // Keep the installed version if an update fails; it is retried on the next load
-    if (!isUpdate) {
-      await UpdateUserConfiguration(appId, NOT_DOWNLOADED, onLogout); // Update user configurations
-    }
+    // Leave the user's app list unchanged so the next sync or load can try again
     Alert.alert("Error", "Failed to download or save the file.");
   } finally {
     dispatch(removeDownloading(appId));
+  }
+};
+
+// The next sync removes apps missing from the user's list, so retry saving it
+const saveInstalledApp = async (
+  appId: string,
+  onLogout: () => Promise<void>
+) => {
+  try {
+    await withRetry(async () => {
+      const saved = await UpdateUserConfiguration(appId, DOWNLOADED, onLogout);
+      if (saved === false) throw new Error("User configuration not saved");
+    });
+  } catch (error) {
+    console.error(`Failed to save ${appId} to the user's app list:`, error);
   }
 };
 
@@ -99,7 +129,11 @@ const downloadAndSaveFile = async (appId: string, downloadUrl: string) => {
     "Authorization": `Bearer ${accessToken}`,
     // "x-jwt-assertion": `${accessToken}`, // for local development only
   };
-  await downloadAsync(downloadUrl, fileUri, { headers });
+  await withRetry(async () => {
+    // downloadAsync resolves on HTTP errors and saves the error body as the file
+    const { status } = await downloadAsync(downloadUrl, fileUri, { headers });
+    if (status !== 200) throw new Error(`Download failed: HTTP ${status}`);
+  });
 };
 
 const unzipFile = async (
@@ -107,16 +141,16 @@ const unzipFile = async (
   appId: string,
   downloadUrl: string
 ) => {
-  try {
-    const fileName = `${appId}.zip`;
-    const customDir = `${documentDirectory}${MICRO_APP_STORAGE_DIR}/micro-apps/`;
-    const fileUri = `${customDir}${fileName}`;
-    const extractedDir = `${customDir}${appId}-extracted/`;
+  const customDir = `${documentDirectory}${MICRO_APP_STORAGE_DIR}/micro-apps/`;
+  const fileUri = `${customDir}${appId}.zip`;
+  const extractedDir = `${customDir}${appId}-extracted/`;
+  // Extract here first so a failure cannot damage the installed version
+  const tempDir = `${customDir}${appId}-extracting/`;
 
+  try {
     const fileInfo = await getInfoAsync(fileUri);
     if (!fileInfo.exists || fileInfo.size === 0) {
-      Alert.alert("Error", "ZIP file not found or is empty.");
-      return;
+      throw new Error("ZIP file not found or is empty.");
     }
 
     const zipContent = await readAsStringAsync(fileUri, {
@@ -125,7 +159,8 @@ const unzipFile = async (
 
     const zip = await JSZip.loadAsync(zipContent, { base64: true });
 
-    await makeDirectoryAsync(extractedDir, { intermediates: true });
+    await deleteAsync(tempDir, { idempotent: true });
+    await makeDirectoryAsync(tempDir, { intermediates: true });
 
     await Promise.all(
       Object.keys(zip.files)
@@ -137,7 +172,7 @@ const unzipFile = async (
         .map(async (relativePath) => {
           try {
             const entry = zip.files[relativePath];
-            const targetPath = `${extractedDir}${relativePath}`;
+            const targetPath = `${tempDir}${relativePath}`;
 
             if (entry.dir) {
               await makeDirectoryAsync(targetPath, {
@@ -167,14 +202,22 @@ const unzipFile = async (
         })
     );
 
-    const indexPath = await getIndexPath(extractedDir);
+    const indexPath = await getIndexPath(tempDir);
     if (!indexPath) throw new Error("Index file not found");
 
-    const microAppConfig = await getMicroAppConfig(extractedDir);
+    const microAppConfig = await getMicroAppConfig(tempDir);
     // if (!microAppConfig.clientId) throw new Error("Client id not found");
     if (!microAppConfig.clientId) console.warn("[appStoreService] Client id not found");
+
+    // The new version is complete, so replace the installed one
+    await deleteAsync(extractedDir, { idempotent: true });
+    await moveAsync({ from: tempDir, to: extractedDir });
+
+    const installedPath = indexPath.replace(tempDir, extractedDir);
     const formattedUri = encodeURI(
-      indexPath.startsWith("file://") ? indexPath : `file://${indexPath}`
+      installedPath.startsWith("file://")
+        ? installedPath
+        : `file://${installedPath}`
     );
 
     const relativeUri = formattedUri.replace(documentDirectory || "", "");
@@ -197,6 +240,7 @@ const unzipFile = async (
       })
     );
   } catch (error: any) {
+    await deleteAsync(tempDir, { idempotent: true }).catch(() => {});
     Alert.alert("Error", `Failed to unzip file: ${error.message || error}`);
     throw error;
   }
@@ -352,13 +396,10 @@ export const loadMicroAppDetails = async (
       dispatch(setApps(apps));
       await AsyncStorage.setItem(APPS, JSON.stringify(apps));
 
-      // Update installed apps in the background, skipping downloads already running
-      const { downloading } = store.getState().apps;
-      updates
-        .filter(({ appId }) => !downloading.includes(appId))
-        .forEach(({ appId, downloadUrl }) =>
-          downloadMicroApp(dispatch, appId, downloadUrl, onLogout)
-        );
+      // Update installed apps in the background
+      updates.forEach(({ appId, downloadUrl }) =>
+        downloadMicroApp(dispatch, appId, downloadUrl, onLogout)
+      );
     }
   } catch (error) {
     console.error("Error loading micro apps:", error);
