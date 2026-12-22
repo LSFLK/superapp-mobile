@@ -25,6 +25,7 @@ type MicroAppVersion struct {
 	ReleaseNotes *string    `gorm:"column:release_notes;type:text"`
 	IconURL      *string    `gorm:"column:icon_url;type:varchar(2083)"`
 	DownloadURL  string     `gorm:"column:download_url;type:varchar(2083);not null"`
+	Checksum     *string    `gorm:"column:checksum;type:char(64)"`
 	CreatedBy    string     `gorm:"column:created_by;type:varchar(319);not null"`
 	UpdatedBy    *string    `gorm:"column:updated_by;type:varchar(319)"`
 	CreatedAt    time.Time  `gorm:"column:created_at;not null;autoCreateTime"`

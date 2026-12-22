@@ -23,6 +23,7 @@ type MicroAppVersionResponse struct {
 	ReleaseNotes *string `json:"releaseNotes,omitempty"`
 	IconURL      *string `json:"iconUrl,omitempty"`
 	DownloadURL  string  `json:"downloadUrl"`
+	Checksum     *string `json:"checksum,omitempty"`
 	Active       int     `json:"active"`
 }
 
@@ -32,4 +33,5 @@ type CreateMicroAppVersionRequest struct {
 	ReleaseNotes *string `json:"releaseNotes,omitempty"`
 	IconURL      *string `json:"iconUrl,omitempty"`
 	DownloadURL  string  `json:"downloadUrl" validate:"required"`
+	Checksum     string  `json:"checksum,omitempty" validate:"omitempty,sha256"`
 }

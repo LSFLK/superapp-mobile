@@ -8,6 +8,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./backend-services/core/migrations/001_init_schema.sql:/docker-entrypoint-initdb.d/001_init_schema.sql:ro
+      - ./backend-services/core/migrations/002_add_version_checksum.sql:/docker-entrypoint-initdb.d/002_add_version_checksum.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s

@@ -43,6 +43,7 @@ export const microAppsService = {
       releaseNotes: string;
       iconUrl: string;
       downloadUrl: string;
+      checksum?: string;
     },
   ): Promise<void> {
     return apiService.post<void>(`/micro-apps/${appId}/versions`, version);

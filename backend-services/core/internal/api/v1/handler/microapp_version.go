@@ -79,6 +79,7 @@ func (h *MicroAppVersionHandler) UpsertVersion(w http.ResponseWriter, r *http.Re
 			ReleaseNotes: req.ReleaseNotes,
 			IconURL:      req.IconURL,
 			DownloadURL:  req.DownloadURL,
+			Checksum:     &req.Checksum, // Always set, so that a new package never keeps the checksum of an old one
 			Active:       models.StatusActive,
 			UpdatedBy:    &userEmail,
 		}).
@@ -102,6 +103,7 @@ func (h *MicroAppVersionHandler) UpsertVersion(w http.ResponseWriter, r *http.Re
 		ReleaseNotes: version.ReleaseNotes,
 		IconURL:      version.IconURL,
 		DownloadURL:  version.DownloadURL,
+		Checksum:     version.Checksum,
 		Active:       version.Active,
 	}); err != nil {
 		slog.Error("Failed to write JSON response", "error", err)

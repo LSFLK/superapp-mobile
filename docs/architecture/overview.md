@@ -84,6 +84,7 @@ erDiagram
         text release_notes
         varchar(2083) icon_url
         varchar(2083) download_url
+        char(64) checksum "SHA-256 of the package"
         varchar(319) created_by
         varchar(319) updated_by
         datetime created_at

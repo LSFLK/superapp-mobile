@@ -16,6 +16,8 @@
 package handler
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -32,6 +34,7 @@ import (
 type fileUploadResponse struct {
 	Message     string `json:"message"`
 	DownloadURL string `json:"downloadUrl"`
+	Checksum    string `json:"checksum"` // SHA-256 of the file, in lowercase hex
 }
 
 type FileHandler struct {
@@ -70,9 +73,11 @@ func (h *FileHandler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errUploadingFile, http.StatusInternalServerError)
 		return
 	}
+	checksum := sha256.Sum256(content)
 	response := fileUploadResponse{
 		Message:     msgSuccessFileUpload,
 		DownloadURL: downloadURL,
+		Checksum:    hex.EncodeToString(checksum[:]),
 	}
 	if err := writeJSON(w, http.StatusCreated, response); err != nil {
 		slog.Error(errFailedToWriteResponse, "error", err)

@@ -91,7 +91,7 @@ describe('appStoreService', () => {
 
   describe('downloadMicroApp', () => {
     it('should show alert if downloadUrl is missing', async () => {
-      await downloadMicroApp(mockDispatch, 'app-id', null, mockLogout);
+      await downloadMicroApp(mockDispatch, 'app-id', null, mockLogout, undefined);
       expect(Alert.alert).toHaveBeenCalledWith('Error', 'Download URL is empty.');
     });
 
@@ -124,7 +124,7 @@ describe('appStoreService', () => {
         .mockResolvedValueOnce('base64zip')
         .mockResolvedValueOnce(JSON.stringify({ clientId: 'my-client-id' }));
 
-      await downloadMicroApp(mockDispatch, appId, downloadUrl, mockLogout);
+      await downloadMicroApp(mockDispatch, appId, downloadUrl, mockLogout, undefined);
 
       expect(FileSystem.downloadAsync).toHaveBeenCalled();
       expect(JSZip.loadAsync).toHaveBeenCalled();
@@ -135,7 +135,7 @@ describe('appStoreService', () => {
     it('should handle failure during download', async () => {
       (FileSystem.getInfoAsync as jest.Mock).mockRejectedValue(new Error('FileSystem full'));
 
-      await downloadMicroApp(mockDispatch, 'app-id', 'http://url', mockLogout);
+      await downloadMicroApp(mockDispatch, 'app-id', 'http://url', mockLogout, undefined);
 
       expect(Alert.alert).toHaveBeenCalledWith('Error', 'Failed to download or save the file.');
       expect(UpdateUserConfiguration).toHaveBeenCalledWith('app-id', 'not-downloaded', mockLogout);

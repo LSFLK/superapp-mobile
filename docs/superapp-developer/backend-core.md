@@ -128,7 +128,10 @@ exit
 ```bash
 # From services/core directory
 mysql -u root -p superapp-database < migrations/001_init_schema.sql
+mysql -u root -p superapp-database < migrations/002_add_version_checksum.sql
 ```
+
+> `001_init_schema.sql` drops the existing tables. To upgrade an existing database, run only the newer files, before starting the new backend.
 
 ### 3. Verify Tables
 

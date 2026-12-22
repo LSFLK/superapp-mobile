@@ -4,6 +4,8 @@ export interface MicroAppVersion {
   releaseNotes: string;
   iconUrl: string;
   downloadUrl: string;
+  /** SHA-256 of the package, as returned by the upload */
+  checksum?: string;
 }
 
 export interface MicroAppRole {

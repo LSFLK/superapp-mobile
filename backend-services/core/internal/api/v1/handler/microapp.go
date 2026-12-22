@@ -182,6 +182,7 @@ func (h *MicroAppHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 						ReleaseNotes: versionReq.ReleaseNotes,
 						IconURL:      versionReq.IconURL,
 						DownloadURL:  versionReq.DownloadURL,
+						Checksum:     &versionReq.Checksum, // Always set, so that a new package never keeps the checksum of an old one
 						Active:       models.StatusActive,
 						UpdatedBy:    &userEmail,
 					}).
@@ -341,6 +342,7 @@ func (h *MicroAppHandler) convertToResponseFromPreloaded(app models.MicroApp) dt
 			ReleaseNotes: v.ReleaseNotes,
 			IconURL:      v.IconURL,
 			DownloadURL:  v.DownloadURL,
+			Checksum:     v.Checksum,
 			Active:       v.Active,
 		})
 	}
