@@ -20,14 +20,17 @@ import Brightness7Icon from "@mui/icons-material/Brightness7";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { useNotification } from "../../context";
 import { useTheme } from "../../context";
-const pathNames: Record<string, string> = {
-  "": "Dashboard",
-  microapps: "Micro Apps",
-  users: "Users",
-  analytics: "Analytics",
-};
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
+const pathNames = {
+  "": "nav.dashboard",
+  microapps: "nav.microApps",
+  users: "nav.users",
+  analytics: "nav.analytics",
+} as const;
 
 export default function Header() {
+  const { t } = useTranslation();
   const { state, signOut } = useAuth();
   const { showNotification } = useNotification();
   const { mode, toggleTheme } = useTheme();
@@ -35,7 +38,7 @@ export default function Header() {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
-  const username = state.email || "User";
+  const username = state.email || t("common.user");
   const displayName = username.split("@")[0] || username;
   const initials = displayName.slice(0, 2).toUpperCase();
 
@@ -53,7 +56,7 @@ export default function Header() {
 
   const handleLogout = async () => {
     handleMenuClose();
-    showNotification("Signing out...", "info");
+    showNotification(t("session.signingOut"), "info");
     // Small delay to show the notification before redirect
     setTimeout(async () => {
       await signOut();
@@ -85,7 +88,7 @@ export default function Header() {
               },
             }}
           >
-            SuperApp Admin Portal
+            {t("common.appName")}
           </Typography>
 
           {!isHomePage && (
@@ -97,7 +100,10 @@ export default function Header() {
                 {pathSegments.map((segment, index) => {
                   const path = `/${pathSegments.slice(0, index + 1).join("/")}`;
                   const isLast = index === pathSegments.length - 1;
-                  const name = pathNames[segment] || segment;
+                  const name =
+                    segment in pathNames
+                      ? t(pathNames[segment as keyof typeof pathNames])
+                      : segment;
 
                   return isLast ? (
                     <Typography
@@ -126,6 +132,7 @@ export default function Header() {
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <LanguageSwitcher />
           <IconButton
             onClick={toggleTheme}
             size="small"
@@ -199,7 +206,7 @@ export default function Header() {
             </MenuItem>
             <MenuItem onClick={handleLogout}>
               <LogoutIcon sx={{ mr: 1, fontSize: 20 }} />
-              Sign Out
+              {t("common.signOut")}
             </MenuItem>
           </Menu>
         </Box>

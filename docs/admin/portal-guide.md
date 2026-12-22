@@ -24,6 +24,10 @@ The SuperApp Admin Portal is a web-based interface for managing the SuperApp pla
 3. Authenticate using your admin credentials
 4. You'll be redirected to the admin dashboard
 
+### Language
+
+Use the language menu in the header to switch between English, සිංහල (Sinhala) and தமிழ் (Tamil). The portal remembers your choice in that browser. Until you choose, it uses your browser's language if it is one of these, otherwise English.
+
 ---
 
 ## Managing MicroApps

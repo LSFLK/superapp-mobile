@@ -1,5 +1,8 @@
 import { Box, Typography, Container } from "@mui/material";
+import { useTranslation } from "react-i18next";
 export default function Footer() {
+  const { t } = useTranslation();
+
   return (
     <Box
       component="footer"
@@ -19,7 +22,7 @@ export default function Footer() {
             display="block"
             sx={{ mt: 1 }}
           >
-            © {new Date().getFullYear()} All rights reserved
+            {t("footer.rights", { year: new Date().getFullYear() })}
           </Typography>
         </Box>
       </Container>

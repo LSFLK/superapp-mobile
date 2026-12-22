@@ -7,7 +7,10 @@
 import { createContext, useContext, useState, useMemo, useEffect } from "react";
 import type { ReactNode } from "react";
 import { ThemeProvider as MuiThemeProvider } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { createAppTheme } from "../theme";
+import { toLanguageCode } from "../lib/i18n";
+import { muiLocales } from "../lib/muiLocales";
 
 type ThemeMode = "light" | "dark";
 
@@ -57,7 +60,12 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     setMode((prevMode) => (prevMode === "light" ? "dark" : "light"));
   };
 
-  const theme = useMemo(() => createAppTheme(mode), [mode]);
+  const { i18n } = useTranslation();
+  const language = toLanguageCode(i18n.resolvedLanguage);
+  const theme = useMemo(
+    () => createAppTheme(mode, muiLocales[language]),
+    [mode, language],
+  );
 
   return (
     <ThemeContext.Provider value={{ mode, toggleTheme }}>

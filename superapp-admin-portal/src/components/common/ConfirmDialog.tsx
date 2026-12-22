@@ -6,6 +6,7 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
 interface ConfirmDialogProps {
@@ -31,10 +32,11 @@ const ConfirmDialog = ({
   message,
   onConfirm,
   onCancel,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
+  confirmText,
+  cancelText,
   confirmColor = "primary",
 }: ConfirmDialogProps) => {
+  const { t } = useTranslation();
   // Keep the last non-empty message to prevent flickering during close animation
   const [displayMessage, setDisplayMessage] = useState(message);
   const [displayTitle, setDisplayTitle] = useState(title);
@@ -61,7 +63,7 @@ const ConfirmDialog = ({
       </DialogContent>
       <DialogActions>
         <Button onClick={onCancel} color="inherit">
-          {cancelText}
+          {cancelText ?? t("common.cancel")}
         </Button>
         <Button
           onClick={onConfirm}
@@ -69,7 +71,7 @@ const ConfirmDialog = ({
           variant="contained"
           autoFocus
         >
-          {confirmText}
+          {confirmText ?? t("common.confirm")}
         </Button>
       </DialogActions>
     </Dialog>

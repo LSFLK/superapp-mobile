@@ -17,8 +17,10 @@ import AccessDenied from "./pages/AccessDenied";
 import { useNotification } from "./context";
 import { apiService } from "./services";
 import { hasAccess } from "./config/rbac.config";
+import { useTranslation } from "react-i18next";
 
 function App() {
+  const { t } = useTranslation();
   const { state, getAccessToken, signOut } = useAuth();
   const { showNotification } = useNotification();
   const hasShownLoginNotification = useRef(false);
@@ -71,13 +73,13 @@ function App() {
   // Show notification when user logs in
   useEffect(() => {
     if (state.isAuthenticated && !hasShownLoginNotification.current) {
-      showNotification("Successfully signed in", "success");
+      showNotification(t("session.signedIn"), "success");
       hasShownLoginNotification.current = true;
     } else if (!state.isAuthenticated) {
       // Reset notification flag when user logs out
       hasShownLoginNotification.current = false;
     }
-  }, [state.isAuthenticated, showNotification]);
+  }, [state.isAuthenticated, showNotification, t]);
 
   // Show loading spinner while checking authentication status
   if (state.isLoading) {

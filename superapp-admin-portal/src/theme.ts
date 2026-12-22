@@ -8,7 +8,9 @@ import {
   createTheme,
   type ThemeOptions,
   type PaletteMode,
+  type Theme,
 } from "@mui/material/styles";
+import type { Localization } from "@mui/material/locale";
 
 const getThemeOptions = (mode: PaletteMode): ThemeOptions => ({
   palette: {
@@ -190,6 +192,9 @@ const getThemeOptions = (mode: PaletteMode): ThemeOptions => ({
   },
 });
 
-export const createAppTheme = (mode: PaletteMode = "light") => {
-  return createTheme(getThemeOptions(mode));
+export const createAppTheme = (
+  mode: PaletteMode = "light",
+  locale: Localization = {},
+): Theme => {
+  return createTheme(getThemeOptions(mode), locale);
 };

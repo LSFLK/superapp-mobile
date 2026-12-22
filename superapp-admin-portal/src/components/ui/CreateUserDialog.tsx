@@ -20,6 +20,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import { useNotification } from "../../context";
 import { usersService, type User } from "../../services";
+import { useTranslation } from "react-i18next";
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -54,6 +55,7 @@ const CreateUserDialog = ({
   onClose,
   onSuccess,
 }: CreateUserDialogProps) => {
+  const { t } = useTranslation();
   const [tabValue, setTabValue] = useState(0);
   const [loading, setLoading] = useState(false);
   const { showNotification } = useNotification();
@@ -129,11 +131,11 @@ const CreateUserDialog = ({
       !singleUser.firstName ||
       !singleUser.lastName
     ) {
-      showNotification("Please fill in all required fields", "error");
+      showNotification(t("createUser.requiredFields"), "error");
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(singleUser.workEmail)) {
-      showNotification("Please enter a valid email address", "error");
+      showNotification(t("createUser.invalidEmail"), "error");
       return false;
     }
     return true;
@@ -144,14 +146,14 @@ const CreateUserDialog = ({
       const user = bulkUsers[i];
       if (!user.workEmail || !user.firstName || !user.lastName) {
         showNotification(
-          `Please fill in all required fields for user ${i + 1}`,
+          t("createUser.requiredFieldsFor", { number: i + 1 }),
           "error",
         );
         return false;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.workEmail)) {
         showNotification(
-          `Please enter a valid email address for user ${i + 1}`,
+          t("createUser.invalidEmailFor", { number: i + 1 }),
           "error",
         );
         return false;
@@ -161,7 +163,7 @@ const CreateUserDialog = ({
     const emails = bulkUsers.map((u) => u.workEmail.toLowerCase());
     const uniqueEmails = new Set(emails);
     if (emails.length !== uniqueEmails.size) {
-      showNotification("Duplicate email addresses found", "error");
+      showNotification(t("createUser.duplicateEmails"), "error");
       return false;
     }
     return true;
@@ -182,7 +184,7 @@ const CreateUserDialog = ({
     const iLast = idx("lastName");
     const iThumb = idx("userThumbnail");
     const iLoc = idx("location");
-    if (iEmail < 0 || iFirst < 0 || iLast < 0) return { valid: [], errors: [{ line: 1, reason: "Missing required headers: workEmail, firstName, lastName" }] };
+    if (iEmail < 0 || iFirst < 0 || iLast < 0) return { valid: [], errors: [{ line: 1, reason: t("createUser.missingHeaders") }] };
     const users: User[] = [];
     const errors: Array<{ line: number; reason: string }> = [];
     for (let li = 1; li < lines.length; li++) {
@@ -194,11 +196,11 @@ const CreateUserDialog = ({
       const location = iLoc >= 0 ? cols[iLoc] || "" : "";
       // Per-row validation
       if (!workEmail || !firstName || !lastName) {
-        errors.push({ line: li + 1, reason: "Missing required fields" });
+        errors.push({ line: li + 1, reason: t("createUser.missingFields") });
         continue;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(workEmail)) {
-        errors.push({ line: li + 1, reason: "Invalid email" });
+        errors.push({ line: li + 1, reason: t("createUser.badEmail") });
         continue;
       }
       users.push({ workEmail, firstName, lastName, userThumbnail, location });
@@ -221,7 +223,7 @@ const CreateUserDialog = ({
         parsed = result.valid;
         parseErrors = result.errors;
       } else {
-        showNotification("Unsupported file type. Use .csv or .json.", "error");
+        showNotification(t("createUser.unsupportedFile"), "error");
         return;
       }
 
@@ -244,13 +246,13 @@ const CreateUserDialog = ({
       // We can't determine original line of duplicates from JSON; for CSV we already filtered earlier
       // So only general duplicate report here
       if (parsed.length !== unique.length) {
-        dupErrors.push({ line: -1, reason: "Duplicate email addresses found" });
+        dupErrors.push({ line: -1, reason: t("createUser.duplicateEmails") });
       }
 
       setBulkInvalidRows([...(parseErrors ?? []), ...dupErrors]);
 
       if (unique.length === 0) {
-        showNotification("No valid users found in file", "error");
+        showNotification(t("createUser.noValidUsers"), "error");
         return;
       }
 
@@ -262,10 +264,10 @@ const CreateUserDialog = ({
         location: u.location || "",
       })));
   setBulkLoadedCount(unique.length);
-      showNotification(`Loaded ${unique.length} users from file`, "success");
+      showNotification(t("createUser.loaded", { total: unique.length }), "success");
     } catch (e) {
       console.error("Bulk file parse error:", e);
-      showNotification("Failed to parse file. Check format.", "error");
+      showNotification(t("createUser.parseFailed"), "error");
     }
   };
 
@@ -279,7 +281,7 @@ const CreateUserDialog = ({
           return;
         }
         await usersService.createUser(singleUser);
-        showNotification("User created successfully", "success");
+        showNotification(t("createUser.created"), "success");
       } else {
         // Bulk users
         if (!validateBulkUsers()) {
@@ -290,7 +292,7 @@ const CreateUserDialog = ({
           // Partial success: show summary and keep dialog open for user to fix
           const ok = result.success?.length ?? 0;
           const failed = result.failed?.length ?? 0;
-          showNotification(`Created ${ok} users. ${failed} failed.`, "warning");
+          showNotification(t("createUser.partial", { created: ok, failed }), "warning");
           // Map failed reasons to an inline list
           const inline = result.failed.map((f) => ({ line: -1, reason: `${f.workEmail}: ${f.reason}` }));
           setBulkInvalidRows(inline);
@@ -298,7 +300,7 @@ const CreateUserDialog = ({
           return; // do not close dialog; user can correct and resubmit
         } else {
           showNotification(
-            `${bulkUsers.length} users created successfully`,
+            t("createUser.bulkCreated", { total: bulkUsers.length }),
             "success",
           );
         }
@@ -308,7 +310,7 @@ const CreateUserDialog = ({
       handleClose();
     } catch (error) {
       console.error("Error creating user(s):", error);
-      showNotification("Failed to create user(s)", "error");
+      showNotification(t("createUser.createFailed"), "error");
     } finally {
       setLoading(false);
     }
@@ -345,18 +347,18 @@ const CreateUserDialog = ({
       <DialogTitle>
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
           <Typography variant="h6" sx={{ mb: 2 }}>
-            Add Users
+            {t("createUser.title")}
           </Typography>
       <Tabs value={tabValue} onChange={handleTabChange}>
             <Tab
               icon={<PersonAddIcon />}
-              label="Single User"
+              label={t("createUser.single")}
               iconPosition="start"
         data-testid="create-user-tab-single"
             />
             <Tab
               icon={<GroupAddIcon />}
-              label="Bulk Add"
+              label={t("createUser.bulk")}
               iconPosition="start"
         data-testid="create-user-tab-bulk"
             />
@@ -368,7 +370,7 @@ const CreateUserDialog = ({
         <TabPanel value={tabValue} index={0}>
           <Stack spacing={2}>
             <TextField
-              label="Email"
+              label={t("createUser.email")}
               type="email"
               value={singleUser.workEmail}
               onChange={(e) =>
@@ -380,7 +382,7 @@ const CreateUserDialog = ({
             />
             <Box sx={{ display: "flex", gap: 2 }}>
               <TextField
-                label="First Name"
+                label={t("createUser.firstName")}
                 value={singleUser.firstName}
                 onChange={(e) =>
                   handleSingleUserChange("firstName", e.target.value)
@@ -390,7 +392,7 @@ const CreateUserDialog = ({
                 inputProps={{ 'data-testid': 'create-user-first-name' }}
               />
               <TextField
-                label="Last Name"
+                label={t("createUser.lastName")}
                 value={singleUser.lastName}
                 onChange={(e) =>
                   handleSingleUserChange("lastName", e.target.value)
@@ -401,7 +403,7 @@ const CreateUserDialog = ({
               />
             </Box>
             <TextField
-              label="Profile Picture URL"
+              label={t("createUser.picture")}
               value={singleUser.userThumbnail}
               onChange={(e) =>
                 handleSingleUserChange("userThumbnail", e.target.value)
@@ -410,7 +412,7 @@ const CreateUserDialog = ({
               inputProps={{ 'data-testid': 'create-user-avatar' }}
             />
             <TextField
-              label="Location"
+              label={t("createUser.location")}
               value={singleUser.location}
               onChange={(e) =>
                 handleSingleUserChange("location", e.target.value)
@@ -431,7 +433,7 @@ const CreateUserDialog = ({
                 startIcon={<GroupAddIcon />}
                 data-testid="bulk-upload-button"
               >
-                Upload CSV/JSON
+                {t("createUser.uploadFile")}
                 <input
                   type="file"
                   accept=".csv,.json"
@@ -449,18 +451,18 @@ const CreateUserDialog = ({
               </Button>
               {bulkLoadedCount !== null && (
                 <Typography variant="body2" sx={{ mt: 1 }} data-testid="bulk-upload-summary">
-                  Loaded {bulkLoadedCount} users from file
+                  {t("createUser.loaded", { total: bulkLoadedCount })}
                 </Typography>
               )}
               {bulkInvalidRows.length > 0 && (
                 <Box sx={{ mt: 1 }}>
                   <Typography variant="body2" color="error" data-testid="bulk-invalid-title">
-                    Issues found:
+                    {t("createUser.issues")}:
                   </Typography>
                   <ul data-testid="bulk-invalid-list" style={{ marginTop: 4, paddingLeft: 16 }}>
                     {bulkInvalidRows.map((e, idx) => (
                       <li key={idx} data-testid={`bulk-invalid-item-${idx}`}>
-                        {e.line > 0 ? `Line ${e.line}: ${e.reason}` : e.reason}
+                        {e.line > 0 ? t("createUser.lineIssue", { line: e.line, reason: e.reason }) : e.reason}
                       </li>
                     ))}
                   </ul>
@@ -486,10 +488,10 @@ const CreateUserDialog = ({
                   }}
                 >
                   <Typography variant="subtitle2" color="text.secondary">
-                    User {index + 1}
+                    {t("createUser.userNumber", { number: index + 1 })}
                   </Typography>
                   {bulkUsers.length > 1 && (
-                    <Tooltip title="Remove user">
+                    <Tooltip title={t("createUser.remove")}>
                       <IconButton
                         size="small"
                         onClick={() => removeBulkUser(index)}
@@ -502,7 +504,7 @@ const CreateUserDialog = ({
                 </Box>
                 <Stack spacing={2}>
                   <TextField
-                    label="Email"
+                    label={t("createUser.email")}
                     type="email"
                     value={user.workEmail}
                     onChange={(e) =>
@@ -514,7 +516,7 @@ const CreateUserDialog = ({
                   />
                   <Box sx={{ display: "flex", gap: 2 }}>
                     <TextField
-                      label="First Name"
+                      label={t("createUser.firstName")}
                       value={user.firstName}
                       onChange={(e) =>
                         handleBulkUserChange(index, "firstName", e.target.value)
@@ -524,7 +526,7 @@ const CreateUserDialog = ({
                       size="small"
                     />
                     <TextField
-                      label="Last Name"
+                      label={t("createUser.lastName")}
                       value={user.lastName}
                       onChange={(e) =>
                         handleBulkUserChange(index, "lastName", e.target.value)
@@ -535,7 +537,7 @@ const CreateUserDialog = ({
                     />
                   </Box>
                   <TextField
-                    label="Profile Picture URL"
+                    label={t("createUser.picture")}
                     value={user.userThumbnail}
                     onChange={(e) =>
                       handleBulkUserChange(
@@ -548,7 +550,7 @@ const CreateUserDialog = ({
                     size="small"
                   />
                   <TextField
-                    label="Location"
+                    label={t("createUser.location")}
                     value={user.location}
                     onChange={(e) =>
                       handleBulkUserChange(index, "location", e.target.value)
@@ -565,7 +567,7 @@ const CreateUserDialog = ({
               variant="outlined"
               fullWidth
             >
-              Add Another User
+              {t("createUser.addAnother")}
             </Button>
           </Stack>
         </TabPanel>
@@ -573,14 +575,14 @@ const CreateUserDialog = ({
 
       <DialogActions>
   <Button onClick={handleClose} disabled={loading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
   <Button onClick={handleSubmit} variant="contained" disabled={loading} data-testid="create-user-submit">
           {loading
-            ? "Creating..."
+            ? t("common.creating")
             : tabValue === 0
-              ? "Create User"
-              : `Create ${bulkUsers.length} Users`}
+              ? t("createUser.submit")
+              : t("createUser.submitBulk", { total: bulkUsers.length })}
         </Button>
       </DialogActions>
     </Dialog>

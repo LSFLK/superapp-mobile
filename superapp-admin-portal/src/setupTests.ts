@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import './lib/i18n';
 
 // Polyfills for environments where TextEncoder/TextDecoder are missing (e.g., jsdom)
 // Needed by react-router and other libs in tests

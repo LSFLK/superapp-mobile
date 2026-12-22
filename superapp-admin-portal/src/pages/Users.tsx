@@ -34,8 +34,10 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useNotification } from "../context";
 import { usersService, type User } from "../services";
 import { CreateUserDialog, ConfirmDialog } from "..";
+import { useTranslation } from "react-i18next";
 
 const Users = () => {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
@@ -69,7 +71,7 @@ const Users = () => {
       if (status === 403) {
         setForbidden(true);
       } else {
-        showNotification("Failed to load users", "error");
+        showNotification(t("users.loadFailed"), "error");
       }
     } finally {
       setLoading(false);
@@ -102,12 +104,12 @@ const Users = () => {
 
     try {
       await usersService.deleteUser(deleteDialog.user.workEmail);
-      showNotification("User deleted successfully", "success");
+      showNotification(t("users.deleted"), "success");
       setDeleteDialog({ open: false });
       fetchUsers();
     } catch (error) {
       console.error("Error deleting user:", error);
-      showNotification("Failed to delete user", "error");
+      showNotification(t("users.deleteFailed"), "error");
     }
   };
 
@@ -220,10 +222,10 @@ const Users = () => {
         <Paper sx={{ p: 6, textAlign: 'center', borderRadius: 3 }}>
           <PersonIcon sx={{ fontSize: 56, color: 'warning.main', mb: 2 }} />
           <Typography variant="h5" fontWeight={600} gutterBottom>
-            Not authorized
+            {t("common.notAuthorized")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            You don't have permission to view Users. Contact your administrator if you believe this is a mistake.
+            {t("users.forbidden")}
           </Typography>
         </Paper>
       </Container>
@@ -242,10 +244,10 @@ const Users = () => {
       >
         <Box>
           <Typography variant="h4" component="h1" gutterBottom>
-            Users
+            {t("users.title")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Manage user accounts and information
+            {t("users.subtitle")}
           </Typography>
         </Box>
         <Button
@@ -253,7 +255,7 @@ const Users = () => {
           startIcon={<AddIcon />}
           onClick={() => setCreateDialogOpen(true)}
         >
-          Add User
+          {t("users.add")}
         </Button>
       </Box>
 
@@ -271,13 +273,10 @@ const Users = () => {
           <InfoIcon color="info" sx={{ mt: 0.5 }} />
           <Box>
             <Typography variant="subtitle2" fontWeight="medium" gutterBottom>
-              Important: IDP Account Required
+              {t("users.idpTitle")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              This user management is only for the SuperApp database. You must
-              also create corresponding accounts in your Identity Provider (IDP)
-              with the same email address to grant users access to the
-              application.
+              {t("users.idpMessage")}
             </Typography>
           </Box>
         </Stack>
@@ -298,17 +297,17 @@ const Users = () => {
         >
           <PersonIcon sx={{ fontSize: 64, color: "text.disabled", mb: 2 }} />
           <Typography variant="h6" gutterBottom>
-            No Users Yet
+            {t("users.emptyTitle")}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Get started by adding your first user
+            {t("users.emptyMessage")}
           </Typography>
           <Button
             variant="contained"
             startIcon={<AddIcon />}
             onClick={() => setCreateDialogOpen(true)}
           >
-            Add First User
+            {t("users.addFirst")}
           </Button>
         </Paper>
       ) : (
@@ -317,7 +316,7 @@ const Users = () => {
           <Paper sx={{ p: 2, mb: 2 }}>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
-                placeholder="Search by name or email..."
+                placeholder={t("users.search")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 size="small"
@@ -332,15 +331,15 @@ const Users = () => {
                 }}
               />
               <FormControl size="small" sx={{ minWidth: 200 }}>
-                <InputLabel>Location</InputLabel>
+                <InputLabel>{t("users.location")}</InputLabel>
                 <Select
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
-                  label="Location"
+                  label={t("users.location")}
                   data-testid="users-filter-location-trigger"
                   inputProps={{ "data-testid": "users-filter-location" }}
                 >
-                  <MenuItem value="all">All Locations</MenuItem>
+                  <MenuItem value="all">{t("users.allLocations")}</MenuItem>
                   {availableLocations.map((location) => (
                     <MenuItem key={location} value={location}>
                       {location}
@@ -355,7 +354,10 @@ const Users = () => {
                 color="text.secondary"
                 sx={{ mt: 1.5 }}
               >
-                Showing {filteredUsers.length} of {users.length} users
+                {t("users.showing", {
+                  shown: filteredUsers.length,
+                  total: users.length,
+                })}
               </Typography>
             )}
           </Paper>
@@ -371,7 +373,7 @@ const Users = () => {
                       onClick={handleRequestSort("name")}
                       data-testid="users-sort-name"
                     >
-                      User
+                      {t("common.user")}
                     </TableSortLabel>
                   </TableCell>
                   <TableCell sortDirection={orderBy === "email" ? order : false}>
@@ -381,7 +383,7 @@ const Users = () => {
                       onClick={handleRequestSort("email")}
                       data-testid="users-sort-email"
                     >
-                      Email
+                      {t("users.email")}
                     </TableSortLabel>
                   </TableCell>
                   <TableCell sortDirection={orderBy === "location" ? order : false}>
@@ -391,10 +393,10 @@ const Users = () => {
                       onClick={handleRequestSort("location")}
                       data-testid="users-sort-location"
                     >
-                      Location
+                      {t("users.location")}
                     </TableSortLabel>
                   </TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell align="right">{t("users.actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -402,7 +404,7 @@ const Users = () => {
                   <TableRow>
                     <TableCell colSpan={4} align="center" sx={{ py: 8 }}>
                       <Typography variant="body2" color="text.secondary">
-                        No users found matching your filters
+                        {t("users.noMatches")}
                       </Typography>
                     </TableCell>
                   </TableRow>
@@ -446,7 +448,7 @@ const Users = () => {
                         )}
                       </TableCell>
                       <TableCell align="right">
-                        <Tooltip title="Delete user">
+                        <Tooltip title={t("users.deleteTooltip")}>
                           <IconButton
                             size="small"
                             color="error"
@@ -474,15 +476,17 @@ const Users = () => {
 
       <ConfirmDialog
         open={deleteDialog.open}
-        title="Delete User"
+        title={t("users.deleteTitle")}
         message={
           deleteDialog.user
-            ? `Are you sure you want to delete ${deleteDialog.user.firstName} ${deleteDialog.user.lastName}? This action cannot be undone.`
+            ? t("users.deleteMessage", {
+                name: `${deleteDialog.user.firstName} ${deleteDialog.user.lastName}`,
+              })
             : ""
         }
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteDialog({ open: false })}
-        confirmText="Delete"
+        confirmText={t("common.delete")}
         confirmColor="error"
       />
     </Container>

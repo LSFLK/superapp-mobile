@@ -7,8 +7,10 @@
 import { Box, Container, Paper, Typography, Button } from "@mui/material";
 import { Block as BlockIcon } from "@mui/icons-material";
 import { useAuth } from "../lib/auth-context";
+import { useTranslation } from "react-i18next";
 
 export default function AccessDenied() {
+  const { t } = useTranslation();
   const { signOut } = useAuth();
 
   const handleSignOut = async () => {
@@ -46,12 +48,11 @@ export default function AccessDenied() {
           />
           
           <Typography variant="h4" component="h1" gutterBottom>
-            Access Denied
+            {t("accessDenied.title")}
           </Typography>
           
           <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            You don't have permission to access the SuperApp Admin Portal.
-            Please contact your administrator to request access.
+            {t("accessDenied.message")}
           </Typography>
 
           <Button
@@ -60,7 +61,7 @@ export default function AccessDenied() {
             onClick={handleSignOut}
             sx={{ mt: 2 }}
           >
-            Sign Out
+            {t("common.signOut")}
           </Button>
         </Paper>
       </Container>
