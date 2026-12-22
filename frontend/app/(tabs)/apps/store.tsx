@@ -25,6 +25,7 @@ import { useStore } from "@/hooks/useStore";
 import {
   FlatList,
   Keyboard,
+  RefreshControl,
   StyleSheet,
   Text,
   useColorScheme,
@@ -42,6 +43,8 @@ const Store = () => {
     downloading,
     installationQueue,
     isLoading,
+    refreshing,
+    refresh,
     showModal,
     setShowModal,
     searchQuery,
@@ -87,7 +90,15 @@ const Store = () => {
         </View>
       ) : (
         <FlatList
-          data={filteredApps}
+          data={refreshing ? [] : filteredApps}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={Colors.companyOrange}
+              colors={[Colors.companyOrange]}
+            />
+          }
           keyExtractor={(item) => item.appId}
           renderItem={({ item, index }) => (
             <>
@@ -119,9 +130,13 @@ const Store = () => {
             </>
           )}
           ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No apps found</Text>
-            </View>
+            refreshing ? (
+              <ListItemSkeletonList />
+            ) : (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No apps found</Text>
+              </View>
+            )
           }
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}

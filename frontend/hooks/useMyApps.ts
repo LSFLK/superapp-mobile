@@ -14,9 +14,13 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
-import { useDispatch, useSelector } from "react-redux";
+import {
+  useDispatch,
+  useSelector,
+  useStore as useReduxStore,
+} from "react-redux";
 import { AppDispatch, RootState } from "@/context/store";
 import { MicroApp } from "@/context/slices/appSlice";
 import {
@@ -25,8 +29,16 @@ import {
   removeMicroApp,
 } from "@/services/appStoreService";
 import { logout } from "@/services/authService";
-import { getUserConfigurations } from "@/context/slices/userConfigSlice";
-import { APP_LIST_CONFIG_KEY, DOWNLOADED } from "@/constants/Constants";
+import {
+  getUserConfigurations,
+  UserConfig,
+} from "@/context/slices/userConfigSlice";
+import {
+  APP_LIST_CONFIG_KEY,
+  DOWNLOADED,
+  REFRESH_ERROR_MESSAGE,
+  REFRESH_ERROR_TITLE,
+} from "@/constants/Constants";
 import { router } from "expo-router";
 import { ScreenPaths } from "@/constants/ScreenPaths";
 import Constants from "expo-constants";
@@ -36,6 +48,7 @@ import Constants from "expo-constants";
  */
 export const useMyApps = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const reduxStore = useReduxStore<RootState>();
   const apps = useSelector((state: RootState) => state.apps.apps);
   const { email } = useSelector((state: RootState) => state.auth);
   const { versions, loading: versionsLoading } = useSelector(
@@ -49,6 +62,9 @@ export const useMyApps = () => {
   const [filteredApps, setFilteredApps] = useState(apps);
   const [isLoading, setIsLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const isRefreshingRef = useRef(false);
+  const refreshedConfigurationsRef = useRef<UserConfig[] | null>(null);
   const [currentAction, setCurrentAction] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number }>({
     done: 0,
@@ -96,76 +112,116 @@ export const useMyApps = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email]);
 
-  // Sync apps with user configuration
-  useEffect(() => {
-    const syncApps = async () => {
-      setSyncing(true);
-      setProgress({ done: 0, total: 0 });
-      setCurrentAction(null);
+  // Install and remove apps to match the user configuration
+  const syncApps = async (configurations: UserConfig[]) => {
+    setProgress({ done: 0, total: 0 });
+    setCurrentAction(null);
 
-      try {
-        const userConfigAppIds = userConfigurations.find(
-          (config) => config.configKey === APP_LIST_CONFIG_KEY
-        );
+    try {
+      const { apps } = reduxStore.getState().apps;
+      const userConfigAppIds = configurations.find(
+        (config) => config.configKey === APP_LIST_CONFIG_KEY
+      );
 
-        const allowedApps = (userConfigAppIds?.configValue as string[]) || [];
+      const allowedApps = (userConfigAppIds?.configValue as string[]) || [];
 
-        const localApps: MicroApp[] = apps.filter(
-          (app) => app?.status === DOWNLOADED
-        );
+      const localApps: MicroApp[] = apps.filter(
+        (app) => app?.status === DOWNLOADED
+      );
 
-        const localAppIds = localApps.map((app) => app.appId);
-        const appsToRemove = localAppIds.filter(
-          (appId) => !allowedApps.includes(appId)
-        );
-        const appsToInstall = allowedApps.filter(
-          (appId) => !localAppIds.includes(appId)
-        );
+      const localAppIds = localApps.map((app) => app.appId);
+      const appsToRemove = localAppIds.filter(
+        (appId) => !allowedApps.includes(appId)
+      );
+      const appsToInstall = allowedApps.filter(
+        (appId) => !localAppIds.includes(appId)
+      );
 
-        const totalSteps = appsToRemove.length + appsToInstall.length;
-        setProgress({ done: 0, total: totalSteps });
+      const totalSteps = appsToRemove.length + appsToInstall.length;
+      setProgress({ done: 0, total: totalSteps });
 
-        // Remove apps
-        for (const appId of appsToRemove) {
-          const appData = apps.find((app) => app.appId === appId);
-          setCurrentAction(`Removing ${appData?.name || appId}`);
-          await removeMicroApp(dispatch, appId, logout);
+      // Remove apps
+      for (const appId of appsToRemove) {
+        const appData = apps.find((app) => app.appId === appId);
+        setCurrentAction(`Removing ${appData?.name || appId}`);
+        await removeMicroApp(dispatch, appId, logout);
+        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
+      }
+
+      let updatedApps = localApps.filter(
+        (app) => !appsToRemove.includes(app.appId)
+      );
+
+      // Install apps
+      for (const appId of appsToInstall) {
+        const appData = apps.find((app) => app.appId === appId);
+        if (appData) {
+          setCurrentAction(`Downloading ${appData.name}`);
+          await downloadMicroApp(
+            dispatch,
+            appId,
+            appData.versions?.[0]?.downloadUrl,
+            logout
+          );
+          updatedApps.push({
+            ...appData,
+            status: DOWNLOADED,
+          });
           setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
         }
-
-        let updatedApps = localApps.filter(
-          (app) => !appsToRemove.includes(app.appId)
-        );
-
-        // Install apps
-        for (const appId of appsToInstall) {
-          const appData = apps.find((app) => app.appId === appId);
-          if (appData) {
-            setCurrentAction(`Downloading ${appData.name}`);
-            await downloadMicroApp(
-              dispatch,
-              appId,
-              appData.versions?.[0]?.downloadUrl,
-              logout
-            );
-            updatedApps.push({
-              ...appData,
-              status: DOWNLOADED,
-            });
-            setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-          }
-        }
-      } catch (error) {
-        console.error("App sync failed:", error);
-      } finally {
-        setCurrentAction(null);
-        setSyncing(false);
       }
+    } catch (error) {
+      console.error("App sync failed:", error);
+    } finally {
+      setCurrentAction(null);
+    }
+  };
+
+  // Sync apps after login, showing the syncing modal
+  useEffect(() => {
+    // Configurations loaded by a pull-to-refresh are synced by refresh()
+    if (
+      isRefreshingRef.current ||
+      userConfigurations === refreshedConfigurationsRef.current
+    ) {
+      return;
+    }
+
+    const syncAfterLogin = async () => {
+      setSyncing(true);
+      await syncApps(userConfigurations);
+      setSyncing(false);
     };
 
-    if (userConfigurations && userConfigurations.length > 0) syncApps();
+    if (userConfigurations && userConfigurations.length > 0) syncAfterLogin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, userConfigurations]);
+
+  // Pull-to-refresh: reload the apps and sync them without the syncing modal
+  const refresh = async () => {
+    // A reload could overwrite the status of an app that is being installed
+    const { downloading } = reduxStore.getState().apps;
+    if (isRefreshingRef.current || syncing || downloading.length > 0) return;
+
+    isRefreshingRef.current = true;
+    setRefreshing(true);
+    try {
+      if (!(await loadMicroAppDetails(dispatch, logout))) {
+        throw new Error("Failed to load micro apps");
+      }
+      const configurations = await dispatch(
+        getUserConfigurations(logout)
+      ).unwrap();
+      refreshedConfigurationsRef.current = configurations;
+      if (configurations.length > 0) await syncApps(configurations);
+    } catch (error) {
+      console.error("Error refreshing apps:", error);
+      Alert.alert(REFRESH_ERROR_TITLE, REFRESH_ERROR_MESSAGE);
+    } finally {
+      isRefreshingRef.current = false;
+      setRefreshing(false);
+    }
+  };
 
   // Filter apps based on search
   useEffect(() => {
@@ -186,6 +242,8 @@ export const useMyApps = () => {
     setSearchQuery,
     isLoading,
     syncing,
+    refreshing,
+    refresh,
     currentAction,
     progress,
   };

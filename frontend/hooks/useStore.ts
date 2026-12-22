@@ -24,6 +24,10 @@ import {
   removeMicroApp,
 } from "@/services/appStoreService";
 import { logout } from "@/services/authService";
+import {
+  REFRESH_ERROR_MESSAGE,
+  REFRESH_ERROR_TITLE,
+} from "@/constants/Constants";
 
 /**
  * Hook for managing Store screen - app downloads and removals
@@ -34,6 +38,7 @@ export const useStore = () => {
   const { accessToken } = useSelector((state: RootState) => state.auth);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [showModal, setShowModal] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filteredApps, setFilteredApps] = useState(apps);
@@ -65,6 +70,23 @@ export const useStore = () => {
 
     initializeApps();
   }, [dispatch, accessToken]);
+
+  // Pull-to-refresh: reload the available micro apps
+  const refresh = async () => {
+    // A reload could overwrite the status of an app that is being installed
+    if (refreshing || downloading.length > 0 || installationQueue.length > 0) {
+      return;
+    }
+
+    setRefreshing(true);
+    try {
+      if (!(await loadMicroAppDetails(dispatch, logout))) {
+        Alert.alert(REFRESH_ERROR_TITLE, REFRESH_ERROR_MESSAGE);
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // Filter apps based on search query
   useEffect(() => {
@@ -160,6 +182,8 @@ export const useStore = () => {
     downloading,
     installationQueue,
     isLoading,
+    refreshing,
+    refresh,
     showModal,
     setShowModal,
     searchQuery,

@@ -182,10 +182,14 @@ describe('appStoreService', () => {
       await loadMicroAppDetails(mockDispatch, mockLogout);
     });
 
-    it('should handle error in loadMicroAppDetails', async () => {
-      (AsyncStorage.getItem as jest.Mock).mockRejectedValue(new Error('fail'));
-      await loadMicroAppDetails(mockDispatch, mockLogout);
-      expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'apps/setApps', payload: [] }));
+    it('should keep the current apps when loading fails', async () => {
+      const storedApps = [{ appId: 'app1', versions: [{ version: '1.0' }], status: 'downloaded' }];
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(storedApps));
+      (apiRequest as jest.Mock).mockRejectedValue(new Error('Network Error'));
+
+      expect(await loadMicroAppDetails(mockDispatch, mockLogout)).toBe(false);
+
+      expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'apps/setApps', payload: [] });
     });
   });
 });

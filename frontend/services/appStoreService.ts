@@ -269,10 +269,13 @@ export const removeMicroApp = async (
 
 // API services
 // Load app list and if updates available update apps
+// Returns whether the latest list was loaded; on failure the current list is kept
 export const loadMicroAppDetails = async (
   dispatch: AppDispatch,
   onLogout: () => Promise<void>
-) => {
+): Promise<boolean> => {
+  let loaded = false;
+
   try {
     // Load stored apps from AsyncStorage
     const storedAppsJson = await AsyncStorage.getItem(APPS);
@@ -288,6 +291,7 @@ export const loadMicroAppDetails = async (
       { url: `${BASE_URL}/micro-apps`, method: "GET" },
       onLogout
     );
+    loaded = Boolean(response?.data);
 
     if (response?.data) {
       // Update apps list with status and webViewUri
@@ -326,6 +330,8 @@ export const loadMicroAppDetails = async (
     }
   } catch (error) {
     console.error("Error loading micro apps:", error);
-    dispatch(setApps([]));
+    loaded = false;
   }
+
+  return loaded;
 };
