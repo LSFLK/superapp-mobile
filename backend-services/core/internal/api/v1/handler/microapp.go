@@ -45,7 +45,7 @@ func (h *MicroAppHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errUserInfoNotFound, http.StatusUnauthorized)
 		return
 	}
-	authorizedAppIDs, err := h.getMicroAppIDsByGroups(userInfo.Groups)
+	authorizedAppIDs, err := getMicroAppIDsByGroups(h.db.WithContext(r.Context()), userInfo.Groups)
 	if err != nil {
 		slog.Error(errFailedToGetAuthorizedAppIDs, "error", err, "groups", userInfo.Groups)
 		http.Error(w, errFailedToFetchMicroApps, http.StatusInternalServerError)
@@ -61,7 +61,7 @@ func (h *MicroAppHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	var apps []models.MicroApp
 	// Fetch only active micro apps with their active versions, roles, and configs that the user has access to
 	if err := h.db.Where("active = ? AND micro_app_id IN ?", models.StatusActive, authorizedAppIDs).
-		Preload("Versions", "active = ?", models.StatusActive).
+		Preload("Versions", activeVersionsLatestFirst).
 		Preload("Roles", "active = ?", models.StatusActive).
 		Preload("Configs", "active = ?", models.StatusActive).
 		Find(&apps).Error; err != nil {
@@ -94,7 +94,7 @@ func (h *MicroAppHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Get app IDs the user has access to based on their groups
-	authorizedAppIDs, err := h.getMicroAppIDsByGroups(userInfo.Groups)
+	authorizedAppIDs, err := getMicroAppIDsByGroups(h.db.WithContext(r.Context()), userInfo.Groups)
 	if err != nil {
 		slog.Error(errFailedToGetAuthorizedAppIDs, "error", err, "groups", userInfo.Groups)
 		http.Error(w, errFailedToFetchMicroApp, http.StatusInternalServerError)
@@ -109,7 +109,7 @@ func (h *MicroAppHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	}
 	var app models.MicroApp
 	if err := h.db.Where("micro_app_id = ? AND active = ?", id, models.StatusActive).
-		Preload("Versions", "active = ?", models.StatusActive).
+		Preload("Versions", activeVersionsLatestFirst).
 		Preload("Roles", "active = ?", models.StatusActive).
 		Preload("Configs", "active = ?", models.StatusActive).
 		First(&app).Error; err != nil {
@@ -248,7 +248,7 @@ func (h *MicroAppHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 	}
 	// Reload with preloaded relations for response
 	if err := h.db.Where("micro_app_id = ?", req.AppID).
-		Preload("Versions", "active = ?", models.StatusActive).
+		Preload("Versions", activeVersionsLatestFirst).
 		Preload("Roles", "active = ?", models.StatusActive).
 		Preload("Configs", "active = ?", models.StatusActive).
 		First(&app).Error; err != nil {
@@ -309,14 +309,20 @@ func (h *MicroAppHandler) Deactivate(w http.ResponseWriter, r *http.Request) {
 
 // Helper Functions
 
+// Preload scope returning active versions with the newest build first.
+// Clients treat the first version in the list as the latest one.
+func activeVersionsLatestFirst(db *gorm.DB) *gorm.DB {
+	return db.Where("active = ?", models.StatusActive).Order("build DESC")
+}
+
 // Fetches micro app IDs accessible by the given user groups
-func (h *MicroAppHandler) getMicroAppIDsByGroups(groups []string) ([]string, error) {
+func getMicroAppIDsByGroups(db *gorm.DB, groups []string) ([]string, error) {
 	if len(groups) == 0 {
 		slog.Warn(errNoGroupsFoundForUser)
 		return []string{}, nil
 	}
 	var appIDs []string
-	if err := h.db.Model(&models.MicroAppRole{}).
+	if err := db.Model(&models.MicroAppRole{}).
 		Select("DISTINCT micro_app_id").
 		Where("active = ? AND role IN ?", models.StatusActive, groups).
 		Pluck("micro_app_id", &appIDs).Error; err != nil {
