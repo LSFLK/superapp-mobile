@@ -296,13 +296,20 @@ export const loadMicroAppDetails = async (
           (stored) => stored.appId === app.appId
         );
 
-        if (storedApp && storedApp.versions.length > 0) {
-          // If new version available automatically update
-          if (app.versions[0].version !== storedApp.versions[0].version) {
+        if (storedApp?.versions?.length) {
+          const latest = app.versions?.[0]; // API returns the newest build first
+          const stored = storedApp.versions[0];
+
+          // Automatically update installed apps when a new version or build is available
+          if (
+            storedApp.status === DOWNLOADED &&
+            latest &&
+            (latest.version !== stored.version || latest.build !== stored.build)
+          ) {
             downloadMicroApp(
               dispatch,
               app.appId,
-              app.versions?.[0]?.downloadUrl,
+              latest.downloadUrl,
               onLogout
             );
           }

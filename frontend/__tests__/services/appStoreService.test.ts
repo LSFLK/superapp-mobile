@@ -172,14 +172,39 @@ describe('appStoreService', () => {
       expect(AsyncStorage.setItem).toHaveBeenCalled();
     });
 
-    it('should trigger update if version mismatch', async () => {
-      const storedApps = [{ appId: 'app1', versions: [{ version: '1.0' }], status: 'downloaded' }];
-      const apiApps = [{ appId: 'app1', versions: [{ version: '1.1', downloadUrl: 'http://url' }] }];
+    it.each([
+      ['updates an installed app on a new version', 'downloaded', { version: '1.1', build: 2 }, true],
+      ['updates an installed app on a new build of the same version', 'downloaded', { version: '1.0', build: 2 }, true],
+      ['does not update when version and build are unchanged', 'downloaded', { version: '1.0', build: 1 }, false],
+      ['does not install an app the user has not downloaded', undefined, { version: '1.1', build: 2 }, false],
+    ])('%s', async (_name, status, latest, shouldDownload) => {
+      const storedApps = [{ appId: 'app1', versions: [{ version: '1.0', build: 1 }], status }];
+      const apiApps = [
+        { appId: 'app1', versions: [{ ...latest, downloadUrl: 'http://latest' }, { version: '1.0', build: 1, downloadUrl: 'http://old' }] },
+      ];
 
       (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(storedApps));
       (apiRequest as jest.Mock).mockResolvedValue({ data: apiApps });
+      (FileSystem.getInfoAsync as jest.Mock).mockReset().mockResolvedValue({ exists: true, size: 100 });
 
       await loadMicroAppDetails(mockDispatch, mockLogout);
+      await new Promise((resolve) => setImmediate(resolve)); // the download is not awaited
+
+      if (shouldDownload) {
+        expect(FileSystem.downloadAsync).toHaveBeenCalledWith('http://latest', expect.any(String), expect.any(Object));
+      } else {
+        expect(FileSystem.downloadAsync).not.toHaveBeenCalled();
+      }
+    });
+
+    it('keeps the app list when an installed app has no active versions', async () => {
+      const storedApps = [{ appId: 'app1', versions: [{ version: '1.0', build: 1 }], status: 'downloaded' }];
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(storedApps));
+      (apiRequest as jest.Mock).mockResolvedValue({ data: [{ appId: 'app1', versions: null }] });
+
+      await loadMicroAppDetails(mockDispatch, mockLogout);
+
+      expect(mockDispatch).not.toHaveBeenCalledWith({ type: 'apps/setApps', payload: [] });
     });
 
     it('should handle error in loadMicroAppDetails', async () => {
