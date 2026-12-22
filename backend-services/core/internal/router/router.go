@@ -47,17 +47,13 @@ func NewRouter(db *gorm.DB, cfg *config.Config) http.Handler {
 
 	// set up validators and services
 
-	// Initialize User Token Validator (External IDP)
-	externalIDPValidator, err := services.NewTokenValidatorWithJWKSURL(
-		cfg.ExternalIdPJWKSURL,
-		cfg.ExternalIdPIssuer,
-		cfg.ExternalIdPAudience,
-	)
+	// Initialize User Token Validator (External IDP, or its mock in dev mode)
+	externalIDPValidator, err := newUserTokenValidator(cfg)
 	if err != nil {
 		slog.Error("Failed to initialize External IDP Validator", "error", err)
 		panic("External IDP Validator is required but failed to initialize")
 	} else {
-		slog.Info("External IDP Validator initialized successfully", "issuer", cfg.ExternalIdPIssuer)
+		slog.Info("External IDP Validator initialized successfully", "issuer", cfg.ExternalIdPIssuer, "mock", cfg.IsDev())
 	}
 
 	// Initialize Service Token Validator (Internal IDP)
@@ -124,4 +120,24 @@ func NewRouter(db *gorm.DB, cfg *config.Config) http.Handler {
 	})
 
 	return r
+}
+
+// newUserTokenValidator returns the validator for user tokens. In dev mode it accepts
+// tokens issued by the local token service, so no external IDP is needed.
+func newUserTokenValidator(cfg *config.Config) (services.TokenValidator, error) {
+	if cfg.IsDev() {
+		slog.Warn("APP_ENV=dev: External IDP is mocked and local token service tokens are accepted for user routes. Never use this in production.")
+		return services.NewMockUserTokenValidator(
+			cfg.InternalIdPBaseURL,
+			cfg.InternalIdPIssuer,
+			cfg.DevUserEmail,
+			cfg.DevUserGroups,
+		)
+	}
+
+	return services.NewTokenValidatorWithJWKSURL(
+		cfg.ExternalIdPJWKSURL,
+		cfg.ExternalIdPIssuer,
+		cfg.ExternalIdPAudience,
+	)
 }

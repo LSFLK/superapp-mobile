@@ -83,6 +83,9 @@ DB_CONNECT_RETRIES=5              # Connection retry attempts
 # Server Configuration
 SERVER_PORT=9090                  # HTTP server port
 
+# Environment
+APP_ENV=prod                      # prod (default) or dev, see "Offline Development"
+
 # External IDP (Asgardeo) - for user authentication
 EXTERNAL_IDP_JWKS_URL=https://api.asgardeo.io/t/your-org/oauth2/jwks
 EXTERNAL_IDP_ISSUER=https://api.asgardeo.io/t/your-org/oauth2/token
@@ -185,6 +188,39 @@ go build -o bin/core-service cmd/server/main.go
 
 # Run binary
 ./bin/core-service
+```
+
+---
+
+## Offline Development
+
+Set `APP_ENV=dev` to run the Core Service without Asgardeo or an internet connection. In dev mode:
+
+- `EXTERNAL_IDP_*` variables are optional and the external IDP is never contacted.
+- User routes accept tokens issued by the local Token Service. Signature, expiry and issuer are still checked.
+- Tokens without an email or groups get `DEV_USER_EMAIL` (default `dev@example.com`) and `DEV_USER_GROUPS` (default `admin,user`).
+
+!!! danger "Never use dev mode in production"
+    Anyone who can reach the Token Service can then act as any user, including an administrator.
+
+The Token Service must be running before the Core Service starts. Request a token for any user and call the API with it:
+
+```bash
+TOKEN=$(curl -s http://localhost:8081/oauth/token/user \
+  -d grant_type=user_context \
+  -d user_email=dev@example.com \
+  -d microapp_id=local-dev | sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+
+curl -H "Authorization: Bearer $TOKEN" http://localhost:9090/api/v1/micro-apps
+```
+
+Users see only the micro-apps assigned to their groups, so include those groups in `DEV_USER_GROUPS`. `GET /api/v1/user-info` and saving app configurations need the user to exist in the database. Create it once:
+
+```bash
+curl -X POST http://localhost:9090/api/v1/users \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"workEmail": "dev@example.com", "firstName": "Dev", "lastName": "User"}'
 ```
 
 ---

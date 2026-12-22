@@ -27,9 +27,15 @@ import (
 const (
 	fileServiceConfigPrefix = "FILE_SERVICE_"
 	userServiceConfigPrefix = "USER_SERVICE_"
+
+	envProd = "prod"
+	envDev  = "dev"
 )
 
 type Config struct {
+	// AppEnv is the running environment. Only "dev" enables the mock External IDP.
+	AppEnv string
+
 	DBUser            string
 	DBPassword        string
 	DBHost            string
@@ -48,6 +54,10 @@ type Config struct {
 	ExternalIdPJWKSURL  string
 	ExternalIdPIssuer   string
 	ExternalIdPAudience string
+
+	// Identity used in dev mode for claims missing from locally issued tokens
+	DevUserEmail  string
+	DevUserGroups []string
 
 	// Internal IDP (go-idp) - for service authentication
 	InternalIdPBaseURL  string
@@ -84,7 +94,16 @@ func Load() *Config {
 		}
 	}
 
+	// Anything other than an explicit "dev" keeps the production behaviour
+	appEnv := getEnv("APP_ENV", envProd)
+	getExternalIdPEnv := getEnvRequired
+	if appEnv == envDev {
+		getExternalIdPEnv = func(key string) string { return getEnv(key, "") }
+	}
+
 	cfg := &Config{
+		AppEnv: appEnv,
+
 		DBUser:            getEnvRequired("DB_USER"),
 		DBPassword:        getEnvRequired("DB_PASSWORD"),
 		DBHost:            getEnvRequired("DB_HOST"),
@@ -100,9 +119,13 @@ func Load() *Config {
 		FirebaseCredentialsPath: getEnv("FIREBASE_CREDENTIALS_PATH", ""),
 
 		// External IDP (Asgardeo)
-		ExternalIdPJWKSURL:  getEnvRequired("EXTERNAL_IDP_JWKS_URL"),
-		ExternalIdPIssuer:   getEnvRequired("EXTERNAL_IDP_ISSUER"),
+		ExternalIdPJWKSURL:  getExternalIdPEnv("EXTERNAL_IDP_JWKS_URL"),
+		ExternalIdPIssuer:   getExternalIdPEnv("EXTERNAL_IDP_ISSUER"),
 		ExternalIdPAudience: getEnv("EXTERNAL_IDP_AUDIENCE", ""),
+
+		// Dev mode identity
+		DevUserEmail:  getEnv("DEV_USER_EMAIL", "dev@example.com"),
+		DevUserGroups: splitList(getEnv("DEV_USER_GROUPS", "admin,user")),
 
 		// Internal IDP (go-idp)
 		InternalIdPBaseURL:  getEnvRequired("INTERNAL_IDP_BASE_URL"),
@@ -121,8 +144,24 @@ func Load() *Config {
 		rawEnv: rawEnv,
 	}
 
-	slog.Info("Configuration loaded", "server_port", cfg.ServerPort, "db_host", cfg.DBHost)
+	slog.Info("Configuration loaded", "app_env", cfg.AppEnv, "server_port", cfg.ServerPort, "db_host", cfg.DBHost)
 	return cfg
+}
+
+// IsDev reports whether the server runs in dev mode (APP_ENV=dev).
+func (c *Config) IsDev() bool {
+	return c.AppEnv == envDev
+}
+
+// splitList splits a comma-separated list, ignoring spaces and empty items.
+func splitList(value string) []string {
+	var items []string
+	for _, item := range strings.Split(value, ",") {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+	return items
 }
 
 func getEnv(key, fallback string) string {
