@@ -98,6 +98,28 @@ npx expo run:ios
 </li>
 </ol>
 
+## Mock Sign-In and Expo Go
+
+Expo Go does not include the native sign-in module, so use mock sign-in to work on the UI without a native build or Asgardeo.
+
+1. Copy `.env.example` to `.env`, then set these variables:
+
+    ```bash
+    EXPO_PUBLIC_MOCK_AUTH=true
+    # Optional: needed for requests to a local backend. Use your computer's IP address, not localhost.
+    EXPO_PUBLIC_BACKEND_BASE_URL=http://192.168.1.10:9090/api/v1
+    EXPO_PUBLIC_MOCK_AUTH_TOKEN_URL=http://192.168.1.10:8081/oauth/token/user
+    ```
+
+2. Start the app with `npm run start:go` and scan the QR code. Expo Go must support this project's Expo SDK (52).
+
+Tapping **Sign In** then signs in as `Dev User` (`dev@example.com`).
+
+- With `EXPO_PUBLIC_MOCK_AUTH_TOKEN_URL`, the app gets a signed token from the local token service. The core service must be set up to accept tokens from that service.
+- Without it, or if the token service is unreachable, the app uses a hardcoded token. The UI works, but the backend rejects its requests.
+- Push notifications, Google Sign-In and changing the developer app URL on Android are unavailable in Expo Go.
+- Mock sign-in is always off in release builds. Sign out before you turn it off.
+
 ## 🚀 Deployment
 
 ### Build Process

@@ -21,6 +21,7 @@ import {
   BASE_URL,
   CLIENT_ID,
   LOGOUT_URL,
+  MOCK_AUTH,
   REDIRECT_URI,
   SUCCESS,
   TOKEN_URL,
@@ -41,6 +42,11 @@ import dayjs from "dayjs";
 import { jwtDecode } from "jwt-decode";
 import { Alert } from "react-native";
 import { logout as appLogout, AuthorizeResult } from "react-native-app-auth";
+import {
+  getMockAuthData,
+  isMockAuthData,
+  MOCK_ACCESS_TOKEN,
+} from "@/services/mockAuthService";
 import { recordAuthLogin, recordAuthTokenRefresh } from "@/telemetry/metrics";
 const GRANT_TYPE_AUTHORIZATION_CODE = "authorization_code";
 const GRANT_TYPE_REFRESH_TOKEN = "refresh_token";
@@ -120,9 +126,18 @@ export const getAccessToken = async (
   return null;
 };
 
+// Sign in as the mock user without the identity provider or native modules
+export const mockSignIn = async (): Promise<AuthData> => {
+  const authData = await getMockAuthData();
+  await saveAuthDataToSecureStore(authData);
+  return authData;
+};
+
 export const refreshAccessToken = async (
   onLogout: () => Promise<void>
 ): Promise<AuthData | null> => {
+  if (MOCK_AUTH) return mockSignIn();
+
   if (refreshPromise) {
     return refreshPromise; // If a refresh is already in progress, return the same promise
   }
@@ -220,6 +235,14 @@ export const refreshAccessToken = async (
 };
 
 export const logout = async () => {
+  // A mock session does not exist at the identity provider
+  if (MOCK_AUTH) {
+    await clearAuthDataFromSecureStore();
+    await SecureStorage.removeItem(APPS);
+    await SecureStorage.removeItem(USER_INFO);
+    return;
+  }
+
   try {
     // Retrieve stored authentication data
     const authData = await loadAuthDataFromSecureStore();
@@ -265,7 +288,15 @@ export const logout = async () => {
 
 // Restore auth data form secure storage
 export const loadAuthData = async (): Promise<AuthData | null> => {
-  return await loadAuthDataFromSecureStore();
+  const authData = await loadAuthDataFromSecureStore();
+
+  // Drop a session left over from mock mode once it is turned off
+  if (authData && !MOCK_AUTH && isMockAuthData(authData)) {
+    await clearAuthDataFromSecureStore();
+    return null;
+  }
+
+  return authData;
 };
 
 export const getBackendToken = async (
@@ -284,6 +315,9 @@ export const getBackendToken = async (
       console.error("No access token found in stored authentication data.");
       return null;
     }
+
+    // The backend cannot exchange the hardcoded mock token
+    if (MOCK_AUTH && accessToken === MOCK_ACCESS_TOKEN) return accessToken;
 
     if (isAccessTokenExpired(accessToken)) {
       const newAuthData = await refreshAccessToken(onLogout);
@@ -334,7 +368,7 @@ export const tokenExchange = async (
   onLogout: () => Promise<void>
 ) => {
   try {
-    if (USE_BACKEND_TOKEN_EXCHANGE) {
+    if (USE_BACKEND_TOKEN_EXCHANGE || MOCK_AUTH) {
       const backendToken = await getBackendToken(appId, onLogout);
       if (backendToken) {
         dispatch(updateExchangedToken({ appId, exchangedToken: backendToken }));

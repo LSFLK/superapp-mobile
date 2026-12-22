@@ -14,6 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
+import { isRunningInExpoGo } from "expo";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
@@ -86,6 +87,9 @@ export async function getExpoPushToken(): Promise<string | null> {
  * @returns Promise<string | null> - The device token or null if failed
  */
 export async function getDevicePushToken(): Promise<string | null> {
+    // A token from Expo Go belongs to the Expo Go app, not this one
+    if (isRunningInExpoGo()) return null;
+
     try {
         // if (!Device.isDevice) {
         //     console.warn("Must use physical device for push notifications");

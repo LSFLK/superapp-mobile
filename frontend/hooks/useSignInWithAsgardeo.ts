@@ -14,9 +14,12 @@
 // specific language governing permissions and limitations
 // under the License.
 import { AUTH_CONFIG } from "@/config/authConfig";
+import { MOCK_AUTH } from "@/constants/Constants";
 import { setAuth, setAuthWithCheck } from "@/context/slices/authSlice";
+import { setUserInfo } from "@/context/slices/userInfoSlice";
 import { AppDispatch } from "@/context/store";
-import { processNativeAuthResult } from "@/services/authService";
+import { mockSignIn, processNativeAuthResult } from "@/services/authService";
+import { MOCK_USER } from "@/services/mockAuthService";
 import { AuthorizeResult, authorize } from "react-native-app-auth";
 import { useDispatch } from "react-redux";
 
@@ -25,6 +28,13 @@ export const useSignInWithAsgardeo = () => {
 
   const signIn = async () => {
     try {
+      if (MOCK_AUTH) {
+        const mockAuthData = await mockSignIn();
+        dispatch(setUserInfo(MOCK_USER));
+        dispatch(setAuth(mockAuthData));
+        return;
+      }
+
       const authState: AuthorizeResult = await authorize(AUTH_CONFIG);
       const authData = await processNativeAuthResult(authState);
       if (authData) {

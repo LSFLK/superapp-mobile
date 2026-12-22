@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "expo-router";
+import { isRunningInExpoGo } from "expo";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import * as Google from "expo-auth-session/providers/google";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -236,7 +237,8 @@ export const useMicroApp = (params: MicroAppParams) => {
             `window.nativebridge.${methodName}("${error}", "${idToUse}");`
           );
         },
-        promptAsync,
+        // Google rejects the Expo Go redirect URI; the bridge handler reports it as unavailable
+        promptAsync: isRunningInExpoGo() ? undefined : promptAsync,
         router,
         insets: {
           top: insets.top,

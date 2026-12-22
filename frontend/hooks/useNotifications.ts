@@ -16,6 +16,7 @@
 
 import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { isRunningInExpoGo } from "expo";
 import * as Notifications from "expo-notifications";
 import { AppDispatch, RootState } from "@/context/store";
 import {
@@ -59,6 +60,12 @@ export function useNotifications() {
     useEffect(() => {
         // Skip if user is not authenticated
         if (!email) {
+            return;
+        }
+
+        // Expo Go cannot receive push notifications for this app
+        if (isRunningInExpoGo()) {
+            console.warn("[useNotifications] Push notifications are disabled in Expo Go");
             return;
         }
 
