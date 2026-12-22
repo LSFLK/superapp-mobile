@@ -30,6 +30,7 @@ import ActionButton from "./ActionButton";
 import { router } from "expo-router";
 import { ScreenPaths } from "@/constants/ScreenPaths";
 import { DisplayMode } from "@/types/navigation";
+import { useTranslation } from "react-i18next";
 
 
 type ListItemProps = {
@@ -64,6 +65,7 @@ const ListItem = React.memo(
     onRemove,
     displayMode,
   }: ListItemProps) => {
+    const { t } = useTranslation();
     const screenWidth = Dimensions.get("window").width;
     const colorScheme = useColorScheme() ?? "light";
     const styles = createStyles(colorScheme);
@@ -108,7 +110,7 @@ const ListItem = React.memo(
             </Text>
             <View style={styles.bottomTextContainer}>
               <Text style={styles.versionText} allowFontScaling={false}>
-                Version {versions[0].version}
+                {t("apps.version", { version: versions[0].version })}
               </Text>
             </View>
           </View>
@@ -117,13 +119,13 @@ const ListItem = React.memo(
         <View style={styles.buttonContainer}>
           {status === DOWNLOADED ? (
             <ActionButton
-              label="Remove"
+              label={t("common.remove")}
               onPress={onRemove}
               textColor={Colors.removeButtonTextColor}
             />
           ) : (
             <ActionButton
-              label="Get"
+              label={t("apps.get")}
               onPress={onDownload}
               textColor={Colors.actionButtonTextColor}
               downloading={downloading}

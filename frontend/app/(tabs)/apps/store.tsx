@@ -31,8 +31,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 const Store = () => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
 
@@ -57,7 +59,7 @@ const Store = () => {
         <View style={styles.signInContainer}>
           <View style={styles.overlay}>
             <View style={styles.modal}>
-              <SignInMessage message="To view available apps in the Store, please sign in" />
+              <SignInMessage message={t("auth.storeMessage")} />
             </View>
           </View>
         </View>
@@ -77,7 +79,7 @@ const Store = () => {
       <SearchBar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        placeholder="Search apps..."
+        placeholder={t("common.searchApps")}
       />
 
       <SignInModal visible={showModal} onClose={() => setShowModal(false)} />
@@ -120,7 +122,7 @@ const Store = () => {
           )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No apps found</Text>
+              <Text style={styles.emptyText}>{t("common.noApps")}</Text>
             </View>
           }
           contentContainerStyle={styles.listContent}

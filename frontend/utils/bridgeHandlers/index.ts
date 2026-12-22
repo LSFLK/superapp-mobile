@@ -21,6 +21,7 @@ import { BRIDGE_FUNCTION as confirmAlert } from "./confirmAlert";
 import { BRIDGE_FUNCTION as deviceSafeAreaInsets } from "./deviceSafeAreaInsets";
 import { BRIDGE_FUNCTION as getLocalData } from "./getLocalData";
 import { BRIDGE_FUNCTION as googleUserInfo } from "./googleUserInfo";
+import { BRIDGE_FUNCTION as languagePreference } from "./languagePreference";
 import { BRIDGE_FUNCTION as nativeLog } from "./nativeLog";
 import { BRIDGE_FUNCTION as qrRequest } from "./qrRequest";
 import { BRIDGE_FUNCTION as restoreGoogleDriveBackup } from "./restoreGoogleDriveBackup";
@@ -40,6 +41,7 @@ export const BRIDGE_REGISTRY = [
   deviceSafeAreaInsets,
   getLocalData,
   googleUserInfo,
+  languagePreference,
   nativeLog,
   qrRequest,
   restoreGoogleDriveBackup,

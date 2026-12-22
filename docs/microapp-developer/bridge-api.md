@@ -10,6 +10,7 @@
 | [`requestCloseWebview()`](#close-webview) | `void` | Navigate back/close current MicroApp |
 | [`requestQRCode()`](#qr-code-scanner) | `Promise<string>` | Activate QR scanner and get scanned code |
 | [`requestDeviceSafeAreaInsets()`](#device-safe-area-insets) | `Promise<{top, bottom, left, right}>` | Get device safe area insets |
+| [`requestLanguagePreference()`](#language-preference) | `Promise<"en" \| "si" \| "ta">` | Get the language chosen in the SuperApp |
 | [`requestSaveLocalData({...})`](#save-local-data) | `Promise<void>` | Persist data using AsyncStorage |
 | [`requestGetLocalData({...})`](#get-local-data) | `Promise<{value: string \| null}>` | Retrieve data from AsyncStorage |
 | [`requestAuthenticateWithGoogle()`](#google-authentication) | `Promise<UserInfo>` | Initiate Google OAuth flow |
@@ -259,6 +260,13 @@ async function loadUserData() {
 
 - **Request**: `await window.nativebridge.requestDeviceSafeAreaInsets()` → `Promise<{top, bottom, left, right}>`
 - **Purpose**: Get device safe area insets for proper UI layout
+
+#### Language Preference
+
+- **Request**: `await window.nativebridge.requestLanguagePreference()` → `Promise<"en" | "si" | "ta">`
+- **Purpose**: Get the language the user chose in the SuperApp, so the MicroApp can match it
+- **Permission**: Add `language_preference` to the MicroApp's allowed functions. As with every bridge method, a request that is not allowed gets no response.
+- **Without a request**: `window.nativeLanguagePreference` holds the same value. It is set before the page loads, on every navigation, and needs no permission.
 
 ### Data Storage
 

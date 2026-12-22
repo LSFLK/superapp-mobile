@@ -24,6 +24,7 @@ import {
 import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
+import { useTranslation } from "react-i18next";
 
 type SearchProps = {
   searchQuery: string;
@@ -33,6 +34,7 @@ type SearchProps = {
 
 const SearchBar = React.memo(
   ({ searchQuery, setSearchQuery, placeholder }: SearchProps) => {
+    const { t } = useTranslation();
     const colorScheme = useColorScheme();
     const styles = createStyles(colorScheme ?? "light");
 
@@ -58,7 +60,7 @@ const SearchBar = React.memo(
         {Platform.OS === "android" && searchQuery && (
           <TouchableOpacity
             onPress={() => setSearchQuery("")}
-            accessibilityLabel="Clear search"
+            accessibilityLabel={t("common.clearSearch")}
             accessibilityRole="button"
           >
             <Ionicons

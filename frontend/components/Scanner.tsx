@@ -26,6 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
 import { Colors } from "@/constants/Colors";
 import CameraPermission from "./CameraPermission";
+import { useTranslation } from "react-i18next";
 
 type ScannerProps = {
   onScan: (qrCode: string) => void;
@@ -33,6 +34,7 @@ type ScannerProps = {
 };
 
 const Scanner = ({ onScan, message }: ScannerProps) => {
+  const { t } = useTranslation();
   const qrLock = useRef(false);
   const appState = useRef(AppState.currentState);
   const [facing, setFacing] = useState<CameraType>("back");
@@ -110,7 +112,7 @@ const Scanner = ({ onScan, message }: ScannerProps) => {
                 color: "white",
               }}
             >
-              Flip Camera
+              {t("camera.flip")}
             </Text>
           </TouchableOpacity>
         </View>

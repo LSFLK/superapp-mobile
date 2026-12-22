@@ -34,8 +34,10 @@ import { WidgetSkeletonGrid } from "@/components/WidgetSkeleton";
 import { useTrackActiveScreen } from "@/hooks/useTrackActiveScreen";
 import { ScreenPaths } from "@/constants/ScreenPaths";
 import { useMyApps } from "@/hooks/useMyApps";
+import { Trans, useTranslation } from "react-i18next";
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
   const { height: windowHeight } = useWindowDimensions();
@@ -65,7 +67,7 @@ export default function HomeScreen() {
       <SearchBar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        placeholder="Search apps..."
+        placeholder={t("common.searchApps")}
       />
 
       <SyncingModal
@@ -104,19 +106,24 @@ export default function HomeScreen() {
               {searchQuery.trim() === "" ? (
                 <View style={styles.emptyContainer}>
                   <Text style={styles.emptyText}>
-                    No apps found{"\n"}Visit the{" "}
-                    <Text
-                      onPress={() => router.push(ScreenPaths.STORE)}
-                      style={{ color: Colors.companyOrange }}
-                    >
-                      Store
-                    </Text>{" "}
-                    to download apps
+                    {t("common.noApps")}
+                    {"\n"}
+                    <Trans
+                      i18nKey="apps.emptyHint"
+                      components={{
+                        nav: (
+                          <Text
+                            onPress={() => router.push(ScreenPaths.STORE)}
+                            style={{ color: Colors.companyOrange }}
+                          />
+                        ),
+                      }}
+                    />
                   </Text>
                 </View>
               ) : (
                 <View style={styles.emptyAppsContainer}>
-                  <Text style={styles.emptyText}>No matching apps found</Text>
+                  <Text style={styles.emptyText}>{t("apps.noMatches")}</Text>
                 </View>
               )}
             </>

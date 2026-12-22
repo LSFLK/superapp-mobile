@@ -23,14 +23,16 @@ import {
 import React from "react";
 import { Colors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 const CameraPermission = ({
   handlePress,
-  message = "This app requires access to your camera to scan QR codes.",
+  message,
 }: {
   handlePress: () => void;
   message?: string;
 }) => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
 
@@ -58,7 +60,7 @@ const CameraPermission = ({
           style={[styles.title, { color: isDark ? "#E5E7EB" : "#1F2937" }]}
           allowFontScaling={false}
         >
-          Camera Access Needed
+          {t("camera.title")}
         </Text>
 
         {/* Description */}
@@ -69,7 +71,7 @@ const CameraPermission = ({
           ]}
           allowFontScaling={false}
         >
-          {message}
+          {message ?? t("camera.message")}
         </Text>
 
         {/* Button */}
@@ -81,7 +83,7 @@ const CameraPermission = ({
             ]}
             allowFontScaling={false}
           >
-            Continue
+            {t("common.continue")}
           </Text>
         </TouchableOpacity>
       </View>

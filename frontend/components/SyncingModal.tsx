@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import { Colors } from "@/constants/Colors";
 import { ProgressBar } from "react-native-paper";
+import { useTranslation } from "react-i18next";
 
 const SyncingModal = ({
   syncing,
@@ -33,13 +34,14 @@ const SyncingModal = ({
   currentAction: string | null;
   progress: { done: number; total: number };
 }) => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
 
   return (
     <Modal visible={syncing} transparent animationType="none">
       <View style={styles.container}>
-        <Text style={styles.title}>Syncing Apps...</Text>
+        <Text style={styles.title}>{t("apps.syncing")}</Text>
 
         {currentAction && (
           <Text style={styles.actionText}>{currentAction}</Text>
@@ -57,7 +59,7 @@ const SyncingModal = ({
           />
         </View>
 
-        <Text style={styles.waitText}>Please wait while we sync your apps</Text>
+        <Text style={styles.waitText}>{t("apps.syncingWait")}</Text>
 
         <ActivityIndicator size="large" color={Colors.companyOrange} />
       </View>

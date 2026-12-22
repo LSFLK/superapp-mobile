@@ -24,8 +24,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, Stack } from "expo-router";
 import { TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 export default function AppsStack() {
+  const { t } = useTranslation();
   const apps: MicroApp[] = useSelector((state: RootState) => state.apps.apps);
   const localAppIds: MicroApp[] = apps.filter(
     (app) => app.status === DOWNLOADED
@@ -36,7 +38,7 @@ export default function AppsStack() {
       <Stack.Screen
         name="index"
         options={{
-          headerTitle: "My Apps",
+          headerTitle: t("tabs.myApps"),
           headerRight: () => (
             <>
               {isIos && (
@@ -78,8 +80,8 @@ export default function AppsStack() {
       <Stack.Screen
         name="store"
         options={{
-          headerTitle: "Store",
-          headerBackTitle: "My Apps",
+          headerTitle: t("tabs.store"),
+          headerBackTitle: t("tabs.myApps"),
         }}
       />
     </Stack>

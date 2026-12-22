@@ -29,11 +29,15 @@ import { persistor, store } from "@/context/store";
 import SplashModal from "@/components/SplashModal";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AppInitializer from "../components/AppInitializer";
+import LanguagePrompt from "../components/LanguagePrompt";
 import NotificationManager from "../components/NotificationManager";
 import { Colors } from "@/constants/Colors";
+import { useTranslation } from "react-i18next";
+import "@/utils/i18n";
 
 // Main Root Layout
 export default function RootLayout() {
+  const { t } = useTranslation();
   // Ensure the native splash is hidden; ignore if already hidden
   SplashScreen.hideAsync?.().catch(() => { });
   const colorScheme = useColorScheme();
@@ -53,10 +57,11 @@ export default function RootLayout() {
                 <Stack.Screen name="update" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="micro-app"
-                  options={{ headerBackTitle: "Back" }}
+                  options={{ headerBackTitle: t("common.back") }}
                 />
                 <Stack.Screen name="+not-found" />
               </Stack>
+              <LanguagePrompt />
             </PersistGate>
           </Provider>
           <StatusBar

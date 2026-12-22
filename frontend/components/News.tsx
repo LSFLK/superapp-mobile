@@ -26,6 +26,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
 import { NewsItem } from "@/hooks/useNewsFeed";
 import { formatPubDate } from "@/utils/formatPubDate";
+import { useTranslation } from "react-i18next";
 
 const stripHtml = (htmlString: string) => {
   if (!htmlString) return "";
@@ -43,6 +44,7 @@ const stripHtml = (htmlString: string) => {
 };
 
 const News = ({ item }: { item: NewsItem }) => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
 
@@ -53,7 +55,7 @@ const News = ({ item }: { item: NewsItem }) => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <Ionicons name="newspaper-outline" size={16} color="#919191" />
-            <Text style={styles.type}>NEWS</Text>
+            <Text style={styles.type}>{t("feed.newsLabel")}</Text>
           </View>
           <Text style={styles.date}>{formatPubDate(item.pubDate)}</Text>
         </View>
@@ -79,7 +81,7 @@ const News = ({ item }: { item: NewsItem }) => {
             }}
           >
             <Text style={{ fontSize: 14, color: Colors.companyOrange }}>
-              Read More
+              {t("feed.readMore")}
             </Text>
             <Ionicons
               name="arrow-forward"

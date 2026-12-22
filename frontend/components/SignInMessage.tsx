@@ -24,6 +24,7 @@ import {
   TouchableOpacity,
   useColorScheme,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 
 /**
  * SignInMessage is a presentational component displayed inside the sign-in modal.
@@ -33,10 +34,11 @@ import {
  */
 const SignInMessage = React.memo(
   ({
-    message = "Please sign in to continue using the app",
+    message,
   }: {
     message?: string;
   }) => {
+    const { t } = useTranslation();
     const colorScheme = useColorScheme();
     const styles = createStyles(colorScheme ?? "light");
     const [isLoading, setIsLoading] = useState(false);
@@ -65,10 +67,10 @@ const SignInMessage = React.memo(
         />
 
         {/* Title */}
-        <Text style={styles.title}>Sign in Required</Text>
+        <Text style={styles.title}>{t("auth.required")}</Text>
 
         {/* Description */}
-        <Text style={styles.message}>{message}</Text>
+        <Text style={styles.message}>{message ?? t("auth.message")}</Text>
 
         {/* Sign-in button or loading indicator */}
         <TouchableOpacity
@@ -83,7 +85,7 @@ const SignInMessage = React.memo(
               color={Colors[colorScheme ?? "light"].primaryBackgroundColor}
             />
           ) : (
-            <Text style={styles.buttonText}>Sign In</Text>
+            <Text style={styles.buttonText}>{t("common.signIn")}</Text>
           )}
         </TouchableOpacity>
       </>

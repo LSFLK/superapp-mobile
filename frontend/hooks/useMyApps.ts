@@ -30,6 +30,7 @@ import { APP_LIST_CONFIG_KEY, DOWNLOADED } from "@/constants/Constants";
 import { router } from "expo-router";
 import { ScreenPaths } from "@/constants/ScreenPaths";
 import Constants from "expo-constants";
+import i18n from "@/utils/i18n";
 
 /**
  * Hook for managing My Apps screen
@@ -84,8 +85,8 @@ export const useMyApps = () => {
       } catch (error) {
         console.error("Error during app initialization:", error);
         Alert.alert(
-          "Initialization Error",
-          "An error occurred while setting up the app. Please restart and try again."
+          i18n.t("apps.initErrorTitle"),
+          i18n.t("apps.initError")
         );
       } finally {
         setIsLoading(false);
@@ -128,7 +129,7 @@ export const useMyApps = () => {
         // Remove apps
         for (const appId of appsToRemove) {
           const appData = apps.find((app) => app.appId === appId);
-          setCurrentAction(`Removing ${appData?.name || appId}`);
+          setCurrentAction(i18n.t("apps.removing", { name: appData?.name || appId }));
           await removeMicroApp(dispatch, appId, logout);
           setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
         }
@@ -141,7 +142,7 @@ export const useMyApps = () => {
         for (const appId of appsToInstall) {
           const appData = apps.find((app) => app.appId === appId);
           if (appData) {
-            setCurrentAction(`Downloading ${appData.name}`);
+            setCurrentAction(i18n.t("apps.downloading", { name: appData.name }));
             await downloadMicroApp(
               dispatch,
               appId,

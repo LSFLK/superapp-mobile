@@ -27,13 +27,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { EventItem } from "@/hooks/useEventsFeed";
 import RemoteFallbackImage from "./RemoteFallbackImage";
 import {
-  format,
   differenceInCalendarDays,
   parseISO,
   isTomorrow,
   isBefore,
   isWithinInterval,
 } from "date-fns";
+import { useTranslation } from "react-i18next";
+import i18n, { getMonthName } from "@/utils/i18n";
 
 const getRelativeDateLabel = (
   startDateStr: string,
@@ -50,22 +51,24 @@ const getRelativeDateLabel = (
       end: endDate,
     })
   ) {
-    return "Today";
+    return i18n.t("feed.today");
   }
 
   // If the event starts tomorrow
   if (isTomorrow(startDate)) {
-    return "Tomorrow";
+    return i18n.t("feed.tomorrow");
   }
 
   const diffDays = differenceInCalendarDays(startDate, today);
 
   if (diffDays > 0) {
-    return `${diffDays} day${diffDays > 1 ? "s" : ""} left`;
+    return diffDays === 1
+      ? i18n.t("feed.dayLeft")
+      : i18n.t("feed.daysLeft", { days: diffDays });
   }
 
   // If the event has already ended
-  return format(startDate, "MMM d, yyyy");
+  return `${getMonthName(startDate)} ${startDate.getDate()}, ${startDate.getFullYear()}`;
 };
 
 const getEventStatus = (startDateStr: string, endDateStr: string): string => {
@@ -74,14 +77,14 @@ const getEventStatus = (startDateStr: string, endDateStr: string): string => {
   const endDate = parseISO(endDateStr);
 
   if (isWithinInterval(today, { start: startDate, end: endDate })) {
-    return "HAPPENING NOW";
+    return i18n.t("feed.happeningNow");
   }
 
   if (isBefore(today, startDate)) {
-    return "UPCOMING";
+    return i18n.t("feed.upcoming");
   }
 
-  return "ENDED";
+  return i18n.t("feed.ended");
 };
 
 const stripHtml = (htmlString: string) => {
@@ -92,6 +95,7 @@ const stripHtml = (htmlString: string) => {
 };
 
 const Event = ({ item }: { item: EventItem }) => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
 
@@ -148,7 +152,7 @@ const Event = ({ item }: { item: EventItem }) => {
         }}
       >
         <Text style={{ fontSize: 14, color: Colors.companyOrange }}>
-          More Info
+          {t("feed.moreInfo")}
         </Text>
         <Ionicons name="arrow-forward" size={15} color={Colors.companyOrange} />
       </TouchableOpacity>
@@ -173,6 +177,7 @@ const createStyles = (colorScheme: "light" | "dark") =>
       marginInlineEnd: 12,
     },
     header: {
+      gap: 8,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",

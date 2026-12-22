@@ -13,10 +13,12 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
+import { getMonthName } from "@/utils/i18n";
+
 export const formatPubDate = (dateString: string) => {
   const date = new Date(dateString);
   const day = String(date.getDate()).padStart(2, "0");
-  const month = date.toLocaleString("en-US", { month: "short" }).toUpperCase();
+  const month = getMonthName(date).toUpperCase();
   const year = date.getFullYear();
   return `${day} ${month}, ${year}`;
 };

@@ -42,6 +42,7 @@ import { jwtDecode } from "jwt-decode";
 import { Alert } from "react-native";
 import { logout as appLogout, AuthorizeResult } from "react-native-app-auth";
 import { recordAuthLogin, recordAuthTokenRefresh } from "@/telemetry/metrics";
+import i18n from "@/utils/i18n";
 const GRANT_TYPE_AUTHORIZATION_CODE = "authorization_code";
 const GRANT_TYPE_REFRESH_TOKEN = "refresh_token";
 const GRANT_TYPE_TOKEN_EXCHANGE =
@@ -202,7 +203,7 @@ export const refreshAccessToken = async (
       if (err instanceof Error) {
         console.error("Token refresh error:", err.message);
         if (err.message.includes("Network request failed")) {
-          Alert.alert("Network Error", "Check your connection and try again.");
+          Alert.alert(i18n.t("auth.networkErrorTitle"), i18n.t("auth.networkError"));
         } else {
           await onLogout();
         }
@@ -256,8 +257,8 @@ export const logout = async () => {
   } catch (error) {
     console.error("Error logging out from Asgardeo:", error);
     Alert.alert(
-      "Error Logging Out",
-      "We could not log you out from Asgardeo at this moment. Please try again later."
+      i18n.t("auth.signOutErrorTitle"),
+      i18n.t("auth.signOutError")
     );
     throw error;
   }
@@ -426,13 +427,13 @@ export const tokenExchange = async (
           (error.isAxiosError && !error.response)
         ) {
           Alert.alert(
-            "Network Error",
-            "Please check your internet connection and try again."
+            i18n.t("auth.networkErrorTitle"),
+            i18n.t("auth.internetError")
           );
         } else {
           Alert.alert(
-            "Error",
-            "Authorization failed. Please restart the app and try again. If the issue persists, log in again and try once more."
+            i18n.t("common.error"),
+            i18n.t("auth.authorizationFailed")
           );
         }
       }

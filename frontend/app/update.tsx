@@ -25,8 +25,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
 import { useSelector } from "react-redux";
 import { RootState } from "@/context/store";
+import { useTranslation } from "react-i18next";
 
 const UpdateScreen = () => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const { versions } = useSelector((state: RootState) => state.version);
 
@@ -70,7 +72,7 @@ const UpdateScreen = () => {
           }}
           allowFontScaling={false}
         >
-          Update Required
+          {t("update.title")}
         </Text>
 
         {/* Description */}
@@ -82,8 +84,7 @@ const UpdateScreen = () => {
           }}
           allowFontScaling={false}
         >
-          A new version of the app is available. Please update to continue using
-          all features.
+          {t("update.message")}
         </Text>
 
         {/* Update Button */}
@@ -107,7 +108,7 @@ const UpdateScreen = () => {
             }}
             allowFontScaling={false}
           >
-            Update Now
+            {t("update.action")}
           </Text>
         </TouchableOpacity>
       </View>

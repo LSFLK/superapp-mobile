@@ -34,6 +34,7 @@ import Event from "@/components/Event";
 import BannerSlider from "@/components/BannerSlider";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Trans, useTranslation } from "react-i18next";
 
 const screenWidth = Dimensions.get("window").width;
 const windowHeight = Dimensions.get("window").height;
@@ -45,6 +46,7 @@ const bannerImages = [
 ];
 
 const Discovery = () => {
+  const { t } = useTranslation();
   const tabBarHeight: number = useBottomTabBarHeight();
   const colorScheme = useColorScheme();
   const { height: windowHeightDynamic } = useWindowDimensions();
@@ -70,7 +72,7 @@ const Discovery = () => {
           {/* Events section */}
           {eventItems && eventItems.length > 0 && (
             <View style={{ marginTop: 10 }}>
-              <Text style={styles.header}>Events</Text>
+              <Text style={styles.header}>{t("feed.events")}</Text>
 
               <ScrollView horizontal={true}>
                 {eventItems.map((item, index) => (
@@ -83,7 +85,7 @@ const Discovery = () => {
           {/* News section */}
           {newsItems && newsItems.length > 0 && (
             <View style={{ paddingBottom: tabBarHeight }}>
-              <Text style={styles.header}>News</Text>
+              <Text style={styles.header}>{t("feed.news")}</Text>
 
               {newsItems.map((news, index) => (
                 <News
@@ -106,14 +108,19 @@ const Discovery = () => {
                   />
                   
                   <Text style={styles.emptyText}>
-                    No News or Events Available{"\n"}Visit the{" "}
-                    <Text
-                      onPress={() => router.push(ScreenPaths.MY_APPS)}
-                      style={{ color: Colors.companyOrange }}
-                    >
-                      My Apps
-                    </Text>{" "}
-                    to access and download apps
+                    {t("feed.empty")}
+                    {"\n"}
+                    <Trans
+                      i18nKey="feed.emptyHint"
+                      components={{
+                        nav: (
+                          <Text
+                            onPress={() => router.push(ScreenPaths.MY_APPS)}
+                            style={{ color: Colors.companyOrange }}
+                          />
+                        ),
+                      }}
+                    />
                   </Text>
                 </View>
           )}

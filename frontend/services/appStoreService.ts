@@ -44,6 +44,7 @@ import {
   DEFAULT_VIEWING_MODE,
 } from "@/constants/Constants";
 import { UpdateUserConfiguration } from "./userConfigService";
+import i18n from "@/utils/i18n";
 
 
 const accessToken = store.getState().auth.accessToken;
@@ -59,7 +60,7 @@ export const downloadMicroApp = async (
     dispatch(addDownloading(appId)); // Downloading status for indicator
 
     if (!downloadUrl) {
-      Alert.alert("Error", "Download URL is empty.");
+      Alert.alert(i18n.t("common.error"), i18n.t("apps.emptyDownloadUrl"));
       return;
     }
 
@@ -68,7 +69,7 @@ export const downloadMicroApp = async (
     await UpdateUserConfiguration(appId, DOWNLOADED, onLogout); // Update user configurations
   } catch {
     await UpdateUserConfiguration(appId, NOT_DOWNLOADED, onLogout); // Update user configurations
-    Alert.alert("Error", "Failed to download or save the file.");
+    Alert.alert(i18n.t("common.error"), i18n.t("apps.downloadFailed"));
   } finally {
     dispatch(removeDownloading(appId));
   }
@@ -103,7 +104,7 @@ const unzipFile = async (dispatch: AppDispatch, appId: string) => {
 
     const fileInfo = await getInfoAsync(fileUri);
     if (!fileInfo.exists || fileInfo.size === 0) {
-      Alert.alert("Error", "ZIP file not found or is empty.");
+      Alert.alert(i18n.t("common.error"), i18n.t("apps.zipMissing"));
       return;
     }
 
@@ -177,7 +178,10 @@ const unzipFile = async (dispatch: AppDispatch, appId: string) => {
       })
     );
   } catch (error: any) {
-    Alert.alert("Error", `Failed to unzip file: ${error.message || error}`);
+    Alert.alert(
+      i18n.t("common.error"),
+      i18n.t("apps.unzipFailed", { reason: error.message || error })
+    );
     throw error;
   }
 };
@@ -196,7 +200,7 @@ const getIndexPath = async (extractedDir: string) => {
       }
     }
 
-    Alert.alert("Error", "index.html not found after unzipping.");
+    Alert.alert(i18n.t("common.error"), i18n.t("apps.indexMissing"));
     return null;
   } catch (error) {
     console.error("Error reading indexPath:", error);
@@ -223,13 +227,13 @@ const getMicroAppConfig = async (extractedDir: string) => {
           };
         } catch (jsonError) {
           console.error("Error parsing microapp.json:", jsonError);
-          Alert.alert("Error", "Failed to parse microapp.json.");
+          Alert.alert(i18n.t("common.error"), i18n.t("apps.configUnreadable"));
           return { clientId: null, displayMode: DEFAULT_VIEWING_MODE };
         }
       }
     }
 
-    Alert.alert("Error", "microapp configs not found after unzipping.");
+    Alert.alert(i18n.t("common.error"), i18n.t("apps.configMissing"));
     return { clientId: null, displayMode: DEFAULT_VIEWING_MODE };
   } catch (error) {
     console.error("Error reading microapp config:", error);
@@ -263,7 +267,7 @@ export const removeMicroApp = async (
     );
     await UpdateUserConfiguration(appId, NOT_DOWNLOADED, onLogout); // Update user configurations
   } catch {
-    Alert.alert("Error", "Failed to remove the app.");
+    Alert.alert(i18n.t("common.error"), i18n.t("apps.removeFailed"));
   }
 };
 

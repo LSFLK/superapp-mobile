@@ -27,17 +27,20 @@ import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "@/constants/Colors";
 import Constants from "expo-constants";
+import LanguagePicker from "@/components/LanguagePicker";
 import ProfileListItem from "@/components/ProfileListItem";
 import Avatar from "@/components/Avatar";
 import { useTrackActiveScreen } from "@/hooks/useTrackActiveScreen";
 import { ScreenPaths } from "@/constants/ScreenPaths";
 import { useProfile } from "@/hooks/useProfile";
+import { useTranslation } from "react-i18next";
 
 /**
  * Settings screen displays user profile information when authenticated,
  * otherwise prompts user to sign in. Also allows user to log out.
  */
 const SettingsScreen = () => {
+  const { t } = useTranslation();
   const colorScheme = useColorScheme();
   const styles = createStyles(colorScheme ?? "light");
   const version = Constants.expoConfig?.version;
@@ -68,20 +71,22 @@ const SettingsScreen = () => {
 
         <ProfileListItem
           icon="person-outline"
-          title="Name"
+          title={t("profile.name")}
           value={`${basicUserInfo.firstName} ${basicUserInfo.lastName}`}
         />
 
         <ProfileListItem
           icon="mail-outline"
-          title="Email"
+          title={t("profile.email")}
           value={basicUserInfo.workEmail}
         />
+
+        <LanguagePicker />
       </View>
 
       <View style={styles.bottomContainer}>
         <View style={styles.versionContainer}>
-          <Text style={styles.versionText}>version {version}</Text>
+          <Text style={styles.versionText}>{t("common.version", { version })}</Text>
         </View>
 
         <TouchableOpacity
@@ -106,7 +111,7 @@ const SettingsScreen = () => {
               />
             )}
             <Text style={styles.logoutText}>
-              {isLoggingOut ? "Signing Out..." : "Sign Out"}
+              {isLoggingOut ? t("profile.signingOut") : t("common.signOut")}
             </Text>
           </View>
         </TouchableOpacity>
