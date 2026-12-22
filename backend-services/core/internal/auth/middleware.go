@@ -20,6 +20,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"unicode"
 
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/services"
 )
@@ -45,8 +46,17 @@ func ServiceOAuthMiddleware(tokenValidator services.TokenValidator) func(http.Ha
 	return validateTokenMiddleware(tokenValidator, func(r *http.Request, claims *services.TokenClaims) *http.Request {
 		serviceInfo := &ServiceInfo{
 			ClientID: claims.Subject,
+			Scopes:   parseScopes(claims.Scopes),
 		}
 		return SetServiceInfo(r, serviceInfo)
+	})
+}
+
+// parseScopes splits a scope claim into individual scopes.
+// Clients may be registered with space or comma-separated scopes, so both are accepted.
+func parseScopes(scopes string) []string {
+	return strings.FieldsFunc(scopes, func(r rune) bool {
+		return r == ',' || unicode.IsSpace(r)
 	})
 }
 

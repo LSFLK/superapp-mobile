@@ -19,3 +19,8 @@ const (
 	GroupAdmin = "admin"
 	GroupUser  = "user"
 )
+
+// Scopes granted to service clients
+const (
+	ScopeNotificationsSend = "notifications:send"
+)
