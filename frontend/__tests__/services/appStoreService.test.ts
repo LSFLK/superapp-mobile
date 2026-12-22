@@ -22,6 +22,7 @@ import * as FileSystem from 'expo-file-system';
 import JSZip from 'jszip';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Platform } from 'react-native';
+import { store } from '@/context/store';
 import { apiRequest } from '@/utils/requestHandler';
 import { UpdateUserConfiguration } from '@/services/userConfigService';
 
@@ -130,6 +131,17 @@ describe('appStoreService', () => {
       expect(JSZip.loadAsync).toHaveBeenCalled();
       expect(UpdateUserConfiguration).toHaveBeenCalledWith(appId, 'downloaded', mockLogout);
       expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'apps/updateAppStatus' }));
+    });
+
+    it('should use the access token available at download time', async () => {
+      (store.getState as jest.Mock).mockReturnValueOnce({ auth: { accessToken: 'token-after-login' } });
+      (FileSystem.getInfoAsync as jest.Mock).mockResolvedValue({ exists: true, size: 100 });
+
+      await downloadMicroApp(mockDispatch, 'app1', 'http://url', mockLogout);
+
+      expect(FileSystem.downloadAsync).toHaveBeenCalledWith('http://url', expect.any(String), {
+        headers: { Authorization: 'Bearer token-after-login' },
+      });
     });
 
     it('should handle failure during download', async () => {

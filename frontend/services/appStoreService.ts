@@ -46,8 +46,6 @@ import {
 import { UpdateUserConfiguration } from "./userConfigService";
 
 
-const accessToken = store.getState().auth.accessToken;
-
 // File handle services
 export const downloadMicroApp = async (
   dispatch: AppDispatch,
@@ -82,6 +80,8 @@ const downloadAndSaveFile = async (appId: string, downloadUrl: string) => {
     await makeDirectoryAsync(customDir, { intermediates: true });
   }
 
+  // Read the token at download time; it may not be available when this module loads
+  const accessToken = store.getState().auth.accessToken;
   if (!accessToken) {
     throw new Error("Access token not found");
   }
