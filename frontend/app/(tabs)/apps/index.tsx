@@ -18,6 +18,7 @@ import {
   Text,
   View,
   FlatList,
+  RefreshControl,
   useColorScheme,
   StyleSheet,
   useWindowDimensions,
@@ -49,6 +50,8 @@ export default function HomeScreen() {
     setSearchQuery,
     isLoading,
     syncing,
+    refreshing,
+    refresh,
     currentAction,
     progress,
   } = useMyApps();
@@ -79,7 +82,15 @@ export default function HomeScreen() {
           <WidgetSkeletonGrid />
         ) : (
         <FlatList
-          data={filteredApps}
+          data={refreshing ? [] : filteredApps}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={Colors.companyOrange}
+              colors={[Colors.companyOrange]}
+            />
+          }
           keyExtractor={(item) => item.appId}
           numColumns={4}
           renderItem={({ item }) => (
@@ -101,7 +112,9 @@ export default function HomeScreen() {
           onScrollBeginDrag={Keyboard.dismiss}
           ListEmptyComponent={
             <>
-              {searchQuery.trim() === "" ? (
+              {refreshing ? (
+                <WidgetSkeletonGrid />
+              ) : searchQuery.trim() === "" ? (
                 <View style={styles.emptyContainer}>
                   <Text style={styles.emptyText}>
                     No apps found{"\n"}Visit the{" "}

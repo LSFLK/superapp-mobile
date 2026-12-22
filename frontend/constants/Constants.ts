@@ -70,6 +70,9 @@ export const APPS = "apps";
 export const AUTH_DATA = "authData";
 export const DOWNLOADED = "downloaded";
 export const NOT_DOWNLOADED = "not-downloaded";
+export const REFRESH_ERROR_TITLE = "Refresh Failed";
+export const REFRESH_ERROR_MESSAGE =
+  "Could not refresh your apps. Check your connection and try again.";
 export const USER_CONFIGURATIONS = "user-configurations";
 export const APP_LIST_CONFIG_KEY = "superapp.apps.list";
 export const USER_INFO = "user-info";
