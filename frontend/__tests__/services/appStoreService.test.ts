@@ -54,7 +54,8 @@ jest.mock('@/context/slices/appSlice', () => ({
 jest.mock('@/context/store', () => ({
   store: {
     getState: jest.fn().mockReturnValue({
-      auth: { accessToken: 'test-token' }
+      auth: { accessToken: 'test-token' },
+      apps: { apps: [], downloading: [] },
     })
   }
 }));
@@ -134,7 +135,8 @@ describe('appStoreService', () => {
     });
 
     it('should use the access token available at download time', async () => {
-      (store.getState as jest.Mock).mockReturnValueOnce({ auth: { accessToken: 'token-after-login' } });
+      const initialState = store.getState();
+      (store.getState as jest.Mock).mockReturnValue({ ...initialState, auth: { accessToken: 'token-after-login' } });
       (FileSystem.getInfoAsync as jest.Mock).mockResolvedValue({ exists: true, size: 100 });
 
       await downloadMicroApp(mockDispatch, 'app1', 'http://url', mockLogout);
@@ -142,6 +144,7 @@ describe('appStoreService', () => {
       expect(FileSystem.downloadAsync).toHaveBeenCalledWith('http://url', expect.any(String), {
         headers: { Authorization: 'Bearer token-after-login' },
       });
+      (store.getState as jest.Mock).mockReturnValue(initialState);
     });
 
     it('should handle failure during download', async () => {

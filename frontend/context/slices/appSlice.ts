@@ -31,6 +31,9 @@ export type Version = {
   iconUrl: string;
 };
 
+/** Version actually present on the device, which can lag behind versions[0] */
+export type InstalledVersion = Pick<Version, "version" | "build">;
+
 export type MicroAppConfig = {
   microAppId: string;
   configKey: string;
@@ -53,6 +56,7 @@ export type MicroApp = {
   clientId?: string | "";
   exchangedToken?: string | "";
   displayMode?: DisplayMode;
+  installedVersion?: InstalledVersion;
 };
 
 interface AppsState {
@@ -89,6 +93,7 @@ const appsSlice = createSlice({
         clientId: string;
         exchangedToken?: string;
         displayMode?: DisplayMode;
+        installedVersion?: InstalledVersion;
       }>
     ) => {
       const {
@@ -98,6 +103,7 @@ const appsSlice = createSlice({
         clientId,
         exchangedToken,
         displayMode,
+        installedVersion,
       } = action.payload;
       const app = state.apps.find((app) => app.appId === appId);
       if (app) {
@@ -105,6 +111,7 @@ const appsSlice = createSlice({
         app.webViewUri = webViewUri;
         app.clientId = clientId;
         app.displayMode = displayMode || DEFAULT_VIEWING_MODE;
+        app.installedVersion = installedVersion;
         if (exchangedToken) {
           app.exchangedToken = exchangedToken;
           // Save exchanged token to SecureStore
