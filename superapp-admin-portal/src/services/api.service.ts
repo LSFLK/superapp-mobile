@@ -120,11 +120,10 @@ class ApiService {
         throw err;
       }
 
-      // Handle empty responses (204 No Content, 201 Created, or empty body)
+      // Handle empty responses (204 No Content or empty body)
       const contentType = response.headers.get("content-type");
       if (
         response.status === 204 ||
-        response.status === 201 ||
         !contentType?.includes("application/json")
       ) {
         return undefined as T;

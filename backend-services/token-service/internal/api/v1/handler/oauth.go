@@ -70,6 +70,7 @@ type CreateClientRequest struct {
 }
 
 type CreateClientResponse struct {
+	ID           uint   `json:"id"`
 	ClientID     string `json:"client_id"`
 	ClientSecret string `json:"client_secret"` // Plain text secret (only returned once)
 	Name         string `json:"name"`
@@ -175,6 +176,9 @@ func (h *OAuthHandler) CreateClient(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errInvalidRequest, "name is required")
 		return
 	}
+	if !checkLengths(w, req.ClientID, req.Name, req.Scopes) {
+		return
+	}
 
 	// Check if client already exists
 	var existingClient models.OAuth2Client
@@ -218,6 +222,7 @@ func (h *OAuthHandler) CreateClient(w http.ResponseWriter, r *http.Request) {
 
 	// Return the response with the plain text secret (only time it's visible)
 	resp := CreateClientResponse{
+		ID:           newClient.ID,
 		ClientID:     newClient.ClientID,
 		ClientSecret: clientSecret, // Return plain text secret
 		Name:         newClient.Name,

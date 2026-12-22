@@ -9,6 +9,7 @@ import {
 import PeopleIcon from "@mui/icons-material/People";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import AppsIcon from "@mui/icons-material/Apps";
+import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import { useNavigate } from "react-router-dom";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
@@ -34,6 +35,11 @@ export default function Layout({ children }: LayoutProps) {
       title: "Analytics",
       icon: <BarChartIcon sx={{ color: "#ed6c02" }} />,
       path: "/analytics",
+    },
+    {
+      title: "OAuth Clients",
+      icon: <VpnKeyIcon sx={{ color: "#9c27b0" }} />,
+      path: "/oauth-clients",
     },
   ];
 

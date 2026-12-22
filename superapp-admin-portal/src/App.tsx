@@ -11,6 +11,7 @@ import { Layout, Loading } from ".";
 import Login from "./pages/Login";
 import MicroApps from "./pages/MicroApps";
 import Users from "./pages/Users";
+import OAuthClients from "./pages/OAuthClients";
 import ComingSoon from "./pages/ComingSoon";
 import NotFound from "./pages/NotFound";
 import AccessDenied from "./pages/AccessDenied";
@@ -103,6 +104,7 @@ function App() {
         <Routes>
           <Route path="/" element={<MicroApps />} />
           <Route path="/users" element={<Users />} />
+          <Route path="/oauth-clients" element={<OAuthClients />} />
           <Route path="/analytics" element={<ComingSoon />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

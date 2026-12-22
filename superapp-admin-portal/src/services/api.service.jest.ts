@@ -53,13 +53,16 @@ class ApiService {
       credentials: 'include',
     });
 
+    if (response.status === 403) {
+      throw Object.assign(new Error('Not authorized'), { status: 403 });
+    }
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: `HTTP ${response.status}: ${response.statusText}` }));
       throw new Error(error.message || 'Request failed');
     }
 
     const contentType = response.headers.get('content-type');
-    if (response.status === 204 || response.status === 201 || !contentType?.includes('application/json')) {
+    if (response.status === 204 || !contentType?.includes('application/json')) {
       return undefined as T;
     }
 

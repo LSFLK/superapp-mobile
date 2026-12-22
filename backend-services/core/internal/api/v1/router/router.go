@@ -40,6 +40,7 @@ func NewUserRouter(db *gorm.DB, fcmService services.NotificationService, fileSer
 	r.Mount("/files", fileRoutes(fileService, cfg))
 	r.Mount("/users", userRoutes(db, userService))
 	r.Mount("/user-info", userInfoRoutes(userService))
+	r.Mount("/oauth-clients", oauthClientRoutes(cfg))
 
 	return r
 }
@@ -156,6 +157,31 @@ func TokenRoutes(db *gorm.DB, cfg *config.Config) http.Handler {
 
 	// POST /token/exchange - Exchange user token for microapp token (requires user auth)
 	r.Post("/exchange", tokenHandler.ExchangeToken)
+
+	return r
+}
+
+// oauthClientRoutes sets up a sub-router for managing OAuth2 clients (admin only).
+func oauthClientRoutes(cfg *config.Config) http.Handler {
+	r := chi.NewRouter()
+	r.Use(rbac.RequireGroups(rbac.AdminGroups...))
+
+	oauthClientHandler := handler.NewOAuthClientHandler(cfg)
+
+	// GET /oauth-clients
+	r.Get("/", oauthClientHandler.Clients)
+
+	// POST /oauth-clients
+	r.Post("/", oauthClientHandler.Clients)
+
+	// PUT /oauth-clients/{id}
+	r.Put("/{id:[0-9]+}", oauthClientHandler.Client)
+
+	// DELETE /oauth-clients/{id}
+	r.Delete("/{id:[0-9]+}", oauthClientHandler.Client)
+
+	// POST /oauth-clients/{id}/secret - Replace the client secret
+	r.Post("/{id:[0-9]+}/secret", oauthClientHandler.RegenerateSecret)
 
 	return r
 }

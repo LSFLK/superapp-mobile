@@ -36,6 +36,10 @@ Complete reference for all API endpoints in the OpenSuperApp SuperApp Mobile pla
 | **Token Exchange** |||||
 | POST | `/api/v1/oauth/exchange` | Exchange user token for MicroApp token | User | [↓](#exchange-user-token-for-microapp-token) |
 | GET | `/api/v1/.well-known/jwks.json` | Get JWKS (public keys) | Public | [↓](#get-jwks-public-keys) |
+| **OAuth Clients** |||||
+| GET, POST | `/api/v1/oauth-clients` | List or create OAuth clients | Admin | [↓](#manage-oauth-clients) |
+| PUT, DELETE | `/api/v1/oauth-clients/{id}` | Update or delete an OAuth client | Admin | [↓](#manage-oauth-clients) |
+| POST | `/api/v1/oauth-clients/{id}/secret` | Replace the client secret | Admin | [↓](#manage-oauth-clients) |
 | **File Management** |||||
 | POST | `/api/v1/files` | Upload file | User | [↓](#upload-file) |
 | DELETE | `/api/v1/files` | Delete file | User | [↓](#delete-file) |
@@ -46,7 +50,8 @@ Complete reference for all API endpoints in the OpenSuperApp SuperApp Mobile pla
 | Method | Endpoint | Description | Auth | Details |
 |--------|----------|-------------|------|---------|
 | POST | `/oauth/token` | Get service token (Client Credentials) | Basic Auth | [↓](#oauth-token-client-credentials) |
-| POST | `/oauth/clients` | Create OAuth client | None | [↓](#create-oauth-client) |
+| POST | `/oauth/clients` | Create OAuth client | None (internal) | [↓](#create-oauth-client) |
+| GET, PUT, DELETE | `/oauth/clients`, `/oauth/clients/{id}`, `/oauth/clients/{id}/secret` | Manage OAuth clients | None (internal) | [↓](#manage-oauth-clients) |
 | POST | `/oauth/token/user` | Get user context token | None | [↓](#user-context-token) |
 | GET | `/.well-known/jwks.json` | Get JWKS | Public | [↓](#get-jwks) |
 
@@ -562,7 +567,7 @@ Creates a new OAuth2 client for MicroApp backend authentication.
 
 **Endpoint**: `POST /oauth/clients`
 
-**Authentication**: None (admin function - should be protected in production)
+**Authentication**: None. Keep the Token Service on an internal network: anyone who can reach it can manage clients. Admins use [`/api/v1/oauth-clients`](#manage-oauth-clients) instead.
 
 **Content-Type**: `application/json`
 
@@ -578,6 +583,7 @@ Creates a new OAuth2 client for MicroApp backend authentication.
 **Response** (201 Created):
 ```json
 {
+  "id": 1,
   "client_id": "microapp-weather",
   "client_secret": "aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW",
   "name": "Weather MicroApp Backend",
@@ -587,6 +593,24 @@ Creates a new OAuth2 client for MicroApp backend authentication.
 ```
 
 > ⚠️ **Important**: The `client_secret` is only returned once. Store it securely.
+
+---
+
+### Manage OAuth Clients
+
+Requires membership of the `admin` or `superapp-admin` group; other users get `403 Forbidden`. The Core Service forwards these requests to the Token Service.
+
+| Method | Core Service | Token Service | Request body | Response |
+|--------|--------------|---------------|--------------|----------|
+| GET | `/api/v1/oauth-clients` | `/oauth/clients` | - | `200` with all clients, without secrets |
+| POST | `/api/v1/oauth-clients` | `/oauth/clients` | See [Create OAuth Client](#create-oauth-client) | `201` with the secret |
+| PUT | `/api/v1/oauth-clients/{id}` | `/oauth/clients/{id}` | `name`, `scopes`, `is_active` | `200` with the client |
+| POST | `/api/v1/oauth-clients/{id}/secret` | `/oauth/clients/{id}/secret` | - | `200` with `client_id` and the new `client_secret` |
+| DELETE | `/api/v1/oauth-clients/{id}` | `/oauth/clients/{id}` | - | `204` |
+
+`{id}` is the numeric `id` in the list. `PUT` replaces all three values. The Core Service returns errors as `{"message": "client not found"}`.
+
+An inactive or deleted client, or an old secret, can no longer get tokens. Tokens that were already issued stay valid until they expire.
 
 ---
 
