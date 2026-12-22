@@ -41,6 +41,12 @@ export const DEVELOPER_APP_DEFAULT_URL =
 // Interpret env as boolean: default true; set to "false" to disable
 export const USE_BACKEND_TOKEN_EXCHANGE =
   (process.env.EXPO_PUBLIC_USE_BACKEND_TOKEN_EXCHANGE ?? "true") === "true";
+// Mock sign-in for local development and Expo Go; never active in release builds
+export const MOCK_AUTH =
+  __DEV__ && process.env.EXPO_PUBLIC_MOCK_AUTH === "true";
+// Optional local token service endpoint that issues tokens the backend accepts
+export const MOCK_AUTH_TOKEN_URL =
+  process.env.EXPO_PUBLIC_MOCK_AUTH_TOKEN_URL ?? "";
 // Authenticator Micro App ID
 export const AUTHENTICATOR_APP_ID =
   process.env.EXPO_PUBLIC_AUTHENTICATOR_APP_ID ?? "";

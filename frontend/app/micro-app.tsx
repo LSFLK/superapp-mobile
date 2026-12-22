@@ -28,6 +28,7 @@ import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
 import {
   Alert,
+  NativeModules,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -160,6 +161,11 @@ const MicroApp = () => {
                       ],
                       "plain-text",
                       webUri
+                    );
+                  } else if (!NativeModules.PromptAndroid) {
+                    Alert.alert(
+                      "Not Available",
+                      "Changing the app URL is not supported in Expo Go."
                     );
                   } else {
                     prompt(

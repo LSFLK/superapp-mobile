@@ -56,6 +56,7 @@ Before setting up the project, ensure you have the following installed:
    - Backend
      - `EXPO_PUBLIC_BACKEND_BASE_URL`
    - Optional
+     - `EXPO_PUBLIC_MOCK_AUTH` ("true"|"false", default false): mock sign-in for local development and Expo Go. See the [mobile app guide](../docs/superapp-developer/mobile-app.md#mock-sign-in-and-expo-go)
      - `EXPO_PUBLIC_USE_BACKEND_TOKEN_EXCHANGE` ("true"|"false", default true)
      - OpenTelemetry: set `EXPO_PUBLIC_OTEL_ENABLED=true` to enable metrics during development
 

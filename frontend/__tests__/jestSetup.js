@@ -26,6 +26,11 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => ({
 // Don't mock react-native globally, let jest-expo handle it
 // Individual tests can override specific parts if needed
 
+// Mock expo
+jest.mock('expo', () => ({
+  isRunningInExpoGo: jest.fn(() => false),
+}));
+
 // Mock react-native-app-auth
 jest.mock('react-native-app-auth', () => ({
   authorize: jest.fn(() => Promise.resolve({
