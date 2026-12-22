@@ -1,0 +1,121 @@
+# API gateway: checks user and service tokens before requests reach the core service.
+# start.sh replaces the {{...}} values.
+static_resources:
+  listeners:
+    - name: http
+      address:
+        socket_address: { address: 0.0.0.0, port_value: {{GATEWAY_PORT}} }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: gateway
+                use_remote_address: true
+                # Clean the path first, so that it cannot be written in a way that matches another token rule
+                normalize_path: true
+                merge_slashes: true
+                path_with_escaped_slashes_action: REJECT_REQUEST
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                # Same error format as the core service
+                local_reply_config:
+                  body_format:
+                    json_format: { message: "%LOCAL_REPLY_BODY%" }
+                route_config:
+                  virtual_hosts:
+                    - name: core
+                      domains: ["*"]
+                      typed_per_filter_config:
+                        envoy.filters.http.cors:
+                          "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.CorsPolicy
+                          allow_origin_string_match: [{ exact: "{{CORS_ALLOWED_ORIGIN}}" }]
+                          allow_methods: "GET, POST, PUT, DELETE"
+                          allow_headers: "Authorization, Content-Type"
+                          allow_credentials: true
+                          max_age: "600"
+                      # Anything that is not listed here gets a 404.
+                      # A public path needs a route here. A path outside /api/v1/ has no token check.
+                      routes:
+                        - match: { prefix: "/api/v1/" }
+                          route: { cluster: core, timeout: 120s } # Micro app uploads can be slow
+                        - match: { prefix: "/public/" }
+                          route: { cluster: core, timeout: 120s }
+                        - match: { path: "/oauth/token" }
+                          route: { cluster: core }
+                        - match: { path: "/.well-known/jwks.json" }
+                          route: { cluster: core }
+                        - match: { path: "/health" }
+                          route: { cluster: core }
+                http_filters:
+                  - name: envoy.filters.http.cors
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.cors.v3.Cors
+                  - name: envoy.filters.http.jwt_authn
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+                      bypass_cors_preflight: true
+                      providers:
+                        user:
+                          issuer: "{{EXTERNAL_IDP_ISSUER}}"
+                          forward: true # The core service reads the user from the token
+                          from_headers: [{ name: Authorization, value_prefix: "Bearer " }]
+                          remote_jwks:
+                            http_uri: { uri: "{{EXTERNAL_IDP_JWKS_URL}}", cluster: external_idp, timeout: 5s }
+                            cache_duration: 300s
+                            async_fetch: {}
+                        service:
+                          issuer: "{{INTERNAL_IDP_ISSUER}}"
+                          audiences: ["{{INTERNAL_IDP_AUDIENCE}}"]
+                          forward: true
+                          from_headers: [{ name: Authorization, value_prefix: "Bearer " }]
+                          remote_jwks:
+                            http_uri: { uri: "http://{{TOKEN_HOST}}:{{TOKEN_PORT}}/.well-known/jwks.json", cluster: token_service, timeout: 5s }
+                            cache_duration: 300s
+                            async_fetch: {}
+                      # The first match wins
+                      rules:
+                        - match: { prefix: "/api/v1/services/" }
+                          requires: { provider_name: service }
+                        - match: { prefix: "/api/v1/" }
+                          requires: { provider_name: user }
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: core
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: core
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: "{{CORE_HOST}}", port_value: {{CORE_PORT}} } } }
+    - name: token_service
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: token_service
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: "{{TOKEN_HOST}}", port_value: {{TOKEN_PORT}} } } }
+    - name: external_idp
+      type: STRICT_DNS
+      dns_lookup_family: V4_PREFERRED
+      load_assignment:
+        cluster_name: external_idp
+        endpoints:
+          - lb_endpoints:
+              - endpoint: { address: { socket_address: { address: "{{EXTERNAL_IDP_HOST}}", port_value: {{EXTERNAL_IDP_PORT}} } } }
+      # TLS start
+      transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: "{{EXTERNAL_IDP_HOST}}"
+          auto_sni_san_validation: true
+          common_tls_context:
+            validation_context:
+              trusted_ca: { filename: /etc/ssl/certs/ca-certificates.crt }
+      # TLS end
