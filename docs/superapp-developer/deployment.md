@@ -162,6 +162,12 @@ sudo chmod 600 /opt/superapp/core/firebase-admin-sdk.json
 curl http://localhost:9090/health
 ```
 
+### 4.3 Deploy the API Gateway
+
+The gateway checks tokens and forwards valid requests to the Core Service. Publish only the gateway: the Core Service and Token Service must not be reachable from outside.
+
+**Follow:** [api-gateway.md](./api-gateway.md)
+
 ---
 
 ## Phase 5: Admin Portal Deployment
@@ -197,6 +203,7 @@ curl http://localhost:9090/health
 
 - [ ] All services are running and healthy
 - [ ] HTTPS/TLS enabled for all public endpoints
+- [ ] Only the gateway and the admin portal are public, not the Core Service or Token Service
 - [ ] Database backups configured (automated daily backups recommended)
 - [ ] Private keys secured in secrets manager (never stored in code repository)
 - [ ] Admin portal access restricted to `superapp-admin` group via IDP conditional authentication
@@ -239,7 +246,7 @@ cd backend-services/token-service
 # Hot reload (zero-downtime)
 curl -X POST http://localhost:8081/admin/reload-keys
 
-# Set as active
+# Wait 5 minutes, so that the gateway loads the new key. Then set it as active
 curl -X POST "http://localhost:8081/admin/active-key?key_id=prod-key-2024-12"
 ```
 

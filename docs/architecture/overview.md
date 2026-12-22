@@ -12,6 +12,7 @@ This document provides a comprehensive overview of LSF SuperApp Mobile architect
 | Component | Location | Primary Technologies | Key Responsibilities |
 |---|---|---|---|
 | **Mobile Application** | `frontend/` | React Native, Expo SDK, Redux Toolkit, TypeScript, React Navigation, Expo WebView | User authentication, MicroApp container & lifecycle, WebView bridge, Push notifications, Local secure storage, OpenTelemetry |
+| **API Gateway** | `backend-services/gateway/` | Envoy | Single public entry point, user and service token validation, CORS ([details](../superapp-developer/api-gateway.md)) |
 | **Core Service** | `backend-services/core/` | Go, Chi Router, GORM, Firebase Admin SDK, JWT validation | MicroApp CRUD & versioning, User management, Device token registration, Push notification dispatch, File I/O, Token exchange, Auth middleware |
 | **Token Service** | `backend-services/token-service/` | Go, Chi Router, GORM, JWT, OAuth2 | JWT generation (S2S), JWKS endpoint, OAuth2 client credentials, User context tokens, Zero-downtime key rotation, Client secret management |
 | **Admin Portal** | `superapp-admin-portal/` | React, Vite, TypeScript, Axios | MicroApp upload & configuration, Version management, Role-based access control, User management interface |

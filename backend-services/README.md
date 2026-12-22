@@ -22,6 +22,14 @@ This directory contains all backend services for the LSF Super App platform. The
 
 ---
 
+### 🚪 API Gateway (`gateway/`)
+**Port:** 9090  
+**Purpose:** Public entry point that checks user and service tokens before requests reach the Core Service
+
+**Tech Stack:** Envoy
+
+---
+
 ### 🔐 Token Service (`services/token-service/`)
 **Port:** 8081  
 **Purpose:** Internal Identity Provider for service-to-service authentication

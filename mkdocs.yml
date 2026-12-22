@@ -59,6 +59,7 @@ nav:
       - Deployment Guide: superapp-developer/deployment.md
       - Core Service: superapp-developer/backend-core.md
       - Token Service: superapp-developer/backend-token-service.md
+      - API Gateway: superapp-developer/api-gateway.md
       - Mobile App: superapp-developer/mobile-app.md
       - Pluggable Services: superapp-developer/pluggable-services.md
       - Observability Stack: superapp-developer/observability.md

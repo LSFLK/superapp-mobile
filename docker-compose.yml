@@ -33,7 +33,8 @@ services:
     volumes:
       - ./backend-services/token-service/keys/dev:/app/keys/dev:ro
     ports:
-      - "8081:8081"
+      # No authentication of its own, so it is reachable from this machine only
+      - "127.0.0.1:8081:8081"
 
   core-service:
     build: ./backend-services/core
@@ -58,6 +59,21 @@ services:
       USER_SERVICE_TYPE: db
       FILE_SERVICE_TYPE: db
       FILE_SERVICE_BACKEND_BASE_URL: ${FILE_SERVICE_BACKEND_BASE_URL}
+    expose:
+      - "9090" # Reached through the gateway
+
+  gateway:
+    build: ./backend-services/gateway
+    depends_on:
+      - core-service
+      - token-service
+    restart: unless-stopped
+    environment:
+      EXTERNAL_IDP_JWKS_URL: ${EXTERNAL_IDP_JWKS_URL}
+      EXTERNAL_IDP_ISSUER: ${EXTERNAL_IDP_ISSUER}
+      INTERNAL_IDP_ISSUER: superapp
+      INTERNAL_IDP_AUDIENCE: superapp-api
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:8080}
     ports:
       - "9090:9090"
 
