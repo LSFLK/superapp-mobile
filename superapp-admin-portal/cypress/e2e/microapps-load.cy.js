@@ -1,7 +1,7 @@
 describe('MicroApps list: load and render', () => {
     it('intercepts GET /api/micro-apps and verifies cards, icons, and grid layout', () => {
         cy.fixture('microapps-paged.json').then((data) => {
-            cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+            cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
         });
         cy.visit('/', {
             onBeforeLoad(win) {

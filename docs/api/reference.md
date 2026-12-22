@@ -176,6 +176,8 @@ Removes a user from the system.
 
 Retrieves all available MicroApps, filtered by user's group membership.
 
+Admins can add `?scope=all` to get every active MicroApp, whichever groups it is shared with. Other users get `403 Forbidden`.
+
 **Endpoint**: `GET /api/v1/microapps`
 
 **Authentication**: User token (Asgardeo)
@@ -242,6 +244,8 @@ Retrieves detailed information about a specific MicroApp.
 ### Create or Update MicroApp
 
 Creates a new MicroApp or updates an existing one (admin function).
+
+`roles` replaces the current list: groups missing from it lose access. Leave it out to keep the current roles.
 
 **Endpoint**: `POST /api/v1/microapps`
 

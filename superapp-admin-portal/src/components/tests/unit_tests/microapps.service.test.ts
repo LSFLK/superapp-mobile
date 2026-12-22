@@ -51,7 +51,7 @@ describe('microAppsService', () => {
 		const result = await microAppsService.getAll();
 
 		expect(mockedApi.get).toHaveBeenCalledTimes(1);
-		expect(mockedApi.get).toHaveBeenCalledWith('/micro-apps');
+		expect(mockedApi.get).toHaveBeenCalledWith('/micro-apps?scope=all');
 		expect(result).toEqual(apps);
 	});
 

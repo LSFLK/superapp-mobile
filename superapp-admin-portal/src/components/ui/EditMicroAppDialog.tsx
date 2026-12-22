@@ -150,14 +150,13 @@ const EditMicroAppDialog = ({
         isMandatory: formData.isMandatory,
         iconUrl: finalIconUrl,
         roles: formData.roles.map((role) => ({ role })),
-        configs: formData.allowedFunctions.length > 0
-          ? [
-              {
-                configKey: "allowedFunctions",
-                configValue: formData.allowedFunctions,
-              },
-            ]
-          : undefined,
+        // Sent even when empty, so that removing the last function takes effect
+        configs: [
+          {
+            configKey: "allowedFunctions",
+            configValue: formData.allowedFunctions,
+          },
+        ],
       };
 
   await microAppsService.upsert(updatedMicroApp);

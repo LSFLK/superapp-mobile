@@ -97,7 +97,7 @@ func MicroAppRoutes(db *gorm.DB) http.Handler {
 	microappHandler := handler.NewMicroAppHandler(db)
 	microappVersionHandler := handler.NewMicroAppVersionHandler(db)
 
-	// GET /micro-apps
+	// GET /micro-apps (scope=all is admin only)
 	r.Get("/", microappHandler.GetAll)
 
 	// GET /micro-apps/{appID}
@@ -105,17 +105,17 @@ func MicroAppRoutes(db *gorm.DB) http.Handler {
 
 	// POST /micro-apps (admin only)
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Post("/", microappHandler.Upsert)
 
 	// PUT /micro-apps/deactivate/{appID} (admin only)
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Put("/deactivate/{appID}", microappHandler.Deactivate)
 
 	// POST /micro-apps/{appID}/versions (admin only)
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Post("/{appID}/versions", microappVersionHandler.UpsertVersion)
 
 	return r
@@ -168,12 +168,12 @@ func fileRoutes(fileService fileservice.FileService, cfg *config.Config) http.Ha
 
 	// POST /files?fileName=xxx
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Post("/", fileHandler.UploadFile)
 
 	// DELETE /files?fileName=xxx
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Delete("/", fileHandler.DeleteFile)
 
 	return r
@@ -201,17 +201,17 @@ func userRoutes(db *gorm.DB, userService userservice.UserService) http.Handler {
 
 	// GET /users
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Get("/", userHandler.GetAll)
 
 	// POST /users
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Post("/", userHandler.Upsert)
 
 	// DELETE /users/{email}
 	r.
-		With(rbac.RequireGroups(rbac.GroupAdmin)).
+		With(rbac.RequireGroups(rbac.AdminGroups...)).
 		Delete("/{email}", userHandler.Delete)
 
 	// GET /users/app-configs

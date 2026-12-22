@@ -19,6 +19,10 @@ import (
 	"strings"
 )
 
+// AdminGroups lists the groups that can manage the SuperApp.
+// Keep it in sync with the admin portal (src/config/rbac.config.ts).
+var AdminGroups = []string{GroupAdmin, GroupSuperAppAdmin}
+
 // GroupSet is an optimized representation for membership checks.
 // All entries are normalized (trimmed, lowercased).
 type GroupSet map[string]struct{}

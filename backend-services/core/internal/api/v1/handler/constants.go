@@ -39,6 +39,8 @@ const (
 	// URL and Query Parameters
 	QueryParamFileName = "fileName"
 	urlParamAppID      = "appID"
+	queryParamScope    = "scope"
+	scopeAll           = "all"
 
 	// Token Types
 	tokenTypeBearer = "Bearer"

@@ -16,11 +16,11 @@ This is the Admin Portal for SuperApp, built using Vite for fast development and
 
 ### Configuring Allowed Groups
 
-Edit `src/config/rbac.config.ts` to modify which groups can access the portal:
+Edit `src/config/rbac.config.ts` to modify which groups can access the portal. The backend checks the same groups on every admin endpoint. If you change the list, also change `AdminGroups` in `backend-services/core/internal/auth/rbac/rbac.go`.
 
 ```typescript
 export const RBAC_CONFIG = {
-  allowedGroups: ['admin'] as const,
+  allowedGroups: ['superapp-admin', 'admin'] as const,
 } as const;
 ```
 

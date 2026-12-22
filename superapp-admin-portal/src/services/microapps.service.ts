@@ -9,12 +9,12 @@ import type { MicroApp } from "../types/microapp.types";
 
 export const microAppsService = {
   /**
-   * Get all micro apps
+   * Get all micro apps, including those not shared with the admin's own groups
    */
   async getAll(query?: string): Promise<MicroApp[]> {
     const path = query && query.trim()
-      ? `/micro-apps?q=${encodeURIComponent(query.trim())}`
-      : "/micro-apps";
+      ? `/micro-apps?scope=all&q=${encodeURIComponent(query.trim())}`
+      : "/micro-apps?scope=all";
     return apiService.get<MicroApp[]>(path);
   },
 

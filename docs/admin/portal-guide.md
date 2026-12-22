@@ -206,6 +206,7 @@ The SuperApp maintains a local user database to store additional user profile in
 - Use consistent naming conventions
 - Verify email addresses
 - Assign appropriate roles
+- Give admin access only to those who need it: members of the `admin` or `superapp-admin` group can manage all users and micro-apps
 - Remove inactive users regularly
 - Keep IDP and SuperApp database in sync
 

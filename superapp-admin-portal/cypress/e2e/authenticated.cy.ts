@@ -4,7 +4,7 @@ describe('Authenticated flows (stubbed)', () => {
   beforeEach(() => {
     cy.fixture('microapps.json').as('microapps');
     cy.fixture('users.json').as('users');
-    cy.intercept('GET', '/api/micro-apps', { fixture: 'microapps.json' }).as('getMicroApps');
+    cy.intercept('GET', '/api/micro-apps*', { fixture: 'microapps.json' }).as('getMicroApps');
     cy.intercept('GET', '/api/users', { fixture: 'users.json' }).as('getUsers');
   });
 
