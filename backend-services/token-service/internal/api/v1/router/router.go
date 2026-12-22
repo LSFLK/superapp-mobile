@@ -37,7 +37,11 @@ func NewRouter(db *gorm.DB, tokenService *services.TokenService) http.Handler {
 
 	r.Post("/oauth/token", oauthHandler.Token)
 	r.Post("/oauth/token/user", oauthHandler.GenerateUserToken)
+	r.Get("/oauth/clients", oauthHandler.ListClients)
 	r.Post("/oauth/clients", oauthHandler.CreateClient)
+	r.Put("/oauth/clients/{id:[0-9]+}", oauthHandler.UpdateClient)
+	r.Delete("/oauth/clients/{id:[0-9]+}", oauthHandler.DeleteClient)
+	r.Post("/oauth/clients/{id:[0-9]+}/secret", oauthHandler.RegenerateSecret)
 	r.Get("/.well-known/jwks.json", keyHandler.GetJWKS)
 	r.Post("/admin/reload-keys", keyHandler.ReloadKeys)
 	r.Post("/admin/active-key", keyHandler.SetActiveKey)

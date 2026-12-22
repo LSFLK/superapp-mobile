@@ -98,19 +98,20 @@ In Micro Apps Dashboard:
 
 ## Creating OAuth Clients for MicroApps
 
-!!! warning
-    This feature under development. OAuth client creation will be available in future releases.
-
+A MicroApp that has its own backend needs an OAuth client, so that the backend can call the SuperApp API. Only admins can manage clients.
 
 ### Step 1: Create OAuth Client
 
-...
+1. Open **OAuth Clients** and click **Add Client**
+2. Enter the **Client ID** (use the MicroApp ID, e.g. `microapp-news`), a **Name** and the **Scopes** the backend needs
+3. Click **Create**
+4. Copy the client ID and secret
 
 > **⚠️ Critical**: The `client_secret` is only shown once. Save it immediately!
 
 ### Step 2: Store Credentials Securely
 
-...
+Keep the secret in a secret manager. The SuperApp stores only a hash of it, so nobody can look it up later.
 
 ### Step 3: Provide to MicroApp Developer
 
@@ -123,6 +124,16 @@ Token Endpoint: https://api.superapp.com/oauth/token
 ```
 
 The developer will use these to authenticate their backend with the SuperApp API.
+
+### Changing a Client
+
+Each client in the list has these actions:
+
+- **Edit**: change the name or scopes, or make the client inactive. An inactive client cannot get new tokens
+- **Regenerate secret**: create a new secret. The old one stops working immediately
+- **Delete**: remove the client permanently
+
+Tokens that were already issued stay valid until they expire (1 hour by default).
 
 ### Available Scopes
 
@@ -234,7 +245,8 @@ The SuperApp maintains a local user database to store additional user profile in
 
 **Solutions:**
 - Verify credentials match exactly
-- Check client status in database
+- Check that the client is **Active** on the **OAuth Clients** page
+- If the secret is lost, regenerate it
 - Confirm token endpoint
 
 ### User Can't Log In

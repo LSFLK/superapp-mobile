@@ -237,12 +237,13 @@ curl -X POST http://localhost:8081/oauth/clients \
 | ----------- | ------ | -------- | ------------------------------------------------------------------- |
 | `client_id` | string | Yes      | Unique identifier for the OAuth client (also serves as microapp ID) |
 | `name`      | string | Yes      | Human-readable name for the client                                  |
-| `scopes`    | string | No       | Comma-separated list of scopes (e.g., "read write admin")           |
+| `scopes`    | string | No       | Scopes, separated by spaces or commas                                |
 
 #### Response (Success - 201 Created)
 
 ```json
 {
+  "id": 1,
   "client_id": "microapp-weather",
   "client_secret": "aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW",
   "name": "Weather Microapp Backend",
@@ -275,8 +276,21 @@ curl -X POST http://localhost:8081/oauth/clients \
 
 - **Secure Generation**: Client secrets are generated using cryptographically secure random number generation (`crypto/rand`)
 - **32-Character Length**: Secrets contain 32 alphanumeric characters (a-z, A-Z, 0-9)
-- **Hashed Storage**: Secrets are hashed using SHA-256 before being stored in the database
+- **Hashed Storage**: Secrets are hashed using bcrypt before being stored in the database
 - **One-Time Visibility**: The plain text secret is only returned once and cannot be retrieved later
+
+#### Managing Clients
+
+| Method | Endpoint                     | Description                                                              |
+| ------ | ---------------------------- | ------------------------------------------------------------------------ |
+| GET    | `/oauth/clients`             | List all clients, without their secrets                                  |
+| PUT    | `/oauth/clients/{id}`        | Change `name`, `scopes` and `is_active` (all three values are replaced)  |
+| POST   | `/oauth/clients/{id}/secret` | Replace the secret and return the new one. The old one stops working     |
+| DELETE | `/oauth/clients/{id}`        | Delete the client permanently                                            |
+
+`{id}` is the numeric `id` in the list. Admins do this on the **OAuth Clients** page of the admin portal, through the Core Service (`/api/v1/oauth-clients`).
+
+> ⚠️ These endpoints have no authentication of their own. Keep the token service on an internal network and do not publish its port in production.
 
 ### 3. User Context Token Endpoint
 

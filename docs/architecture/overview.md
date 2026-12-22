@@ -172,7 +172,7 @@ erDiagram
 |---|---|---|---|---|---|
 | **device_tokens** | FCM/APNS device tokens for push notifications | `id` | - | - | Indexed on: `user_email`, `platform`, `is_active`. No FK (flexible design for external user systems) |
 | **notification_logs** | Audit log of all sent notifications | `id` | - | - | Indexed on: `user_email`, `microapp_id`, `sent_at`, `status`. No FK (flexible design) |
-| **o_auth2_clients** | OAuth2 client credentials for microapp backends | `id` | - | `client_id` | Soft delete via `deleted_at` timestamp. Secrets stored as SHA256 hash |
+| **o_auth2_clients** | OAuth2 client credentials for microapp backends | `id` | - | `client_id` | Secrets stored as bcrypt hash |
 | **micro_apps_storage** | Binary file storage for microapp packages | `file_name` | - | - | Stores up to 16MB per file (MEDIUMBLOB) |
 
 ### Foreign Key Relationships
