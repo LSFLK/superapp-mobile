@@ -142,8 +142,10 @@ func NotificationRoutes(db *gorm.DB, fcmService services.NotificationService) ht
 
 	notificationHandler := handler.NewNotificationHandler(db, fcmService)
 
-	// POST /notifications/send
-	r.Post("/send", notificationHandler.SendNotification)
+	// POST /notifications/send (requires the notifications:send scope)
+	r.
+		With(rbac.RequireScope(rbac.ScopeNotificationsSend)).
+		Post("/send", notificationHandler.SendNotification)
 
 	return r
 }

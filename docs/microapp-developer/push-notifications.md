@@ -29,6 +29,8 @@ Contact the SuperApp administrator to register your microapp and receive:
 - `client_id` - Your microapp identifier
 - `client_secret` - Secret key for authentication
 
+Ask the administrator to grant your client the `notifications:send` scope. Requests without it are rejected with `403 Forbidden`.
+
 !!! danger "Security Warning"
     **Never expose your `client_secret` in:**
     

@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"slices"
 
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/auth"
 )
@@ -47,6 +48,33 @@ func RequireGroups(groups ...string) func(http.Handler) http.Handler {
 					"path", r.URL.Path,
 				)
 				writeJSON(w, http.StatusForbidden, errorResponse{Error: "forbidden"})
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// RequireScope is middleware that checks if the service token was granted the given scope.
+func RequireScope(scope string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			service, ok := auth.GetServiceInfo(r.Context())
+			if !ok {
+				slog.Warn("rbac: no service in context", "path", r.URL.Path)
+				writeJSON(w, http.StatusUnauthorized, errorResponse{Error: "unauthorized"})
+				return
+			}
+
+			if !slices.Contains(service.Scopes, scope) {
+				slog.Warn("rbac: missing required scope",
+					"clientID", service.ClientID,
+					"scopes", service.Scopes,
+					"requiredScope", scope,
+					"path", r.URL.Path,
+				)
+				writeJSON(w, http.StatusForbidden, errorResponse{Error: "insufficient_scope"})
 				return
 			}
 

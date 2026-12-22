@@ -387,7 +387,7 @@ Sends push notifications to specified users. Called by MicroApp backends.
 
 **Endpoint**: `POST /api/v1/services/notifications/send`
 
-**Authentication**: Service token (from Token Service)
+**Authentication**: Service token (from Token Service) with the `notifications:send` scope. Tokens without it are rejected with `403 Forbidden`.
 
 **Content-Type**: `application/json`
 
