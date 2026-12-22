@@ -5,7 +5,7 @@ describe('Authenticated flows (stubbed)', () => {
         // Since the app relies on OIDC state, we instead bypass by visiting routes after setting window.configs and intercepting APIs.
         cy.fixture('microapps.json').as('microapps');
         cy.fixture('users.json').as('users');
-        cy.intercept('GET', '/api/micro-apps', (req) => {
+        cy.intercept('GET', '/api/micro-apps*', (req) => {
             req.reply({ statusCode: 200, body: req.fixture ? req.fixture('microapps.json') : undefined });
         }).as('getMicroApps');
         cy.intercept('GET', '/api/users', (req) => {

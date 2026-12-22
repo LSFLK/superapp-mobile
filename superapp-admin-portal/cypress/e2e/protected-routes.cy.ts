@@ -11,7 +11,7 @@ describe('Protected routes', () => {
   it('renders content when auth bypass is on', () => {
     // MicroApps: intercept success and confirm content renders
     cy.fixture('microapps.json').then((data) => {
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
     });
 
     cy.visit('/', {

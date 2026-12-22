@@ -1,7 +1,7 @@
 describe('401 handling', () => {
   it('signs out and shows login when API returns 401', () => {
     // Intercept an API call and force 401
-    cy.intercept('GET', '/api/micro-apps', {
+    cy.intercept('GET', '/api/micro-apps*', {
       statusCode: 401,
       body: { message: 'Unauthorized' },
     }).as('getMicroApps401');

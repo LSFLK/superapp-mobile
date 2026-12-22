@@ -2,7 +2,7 @@ describe('Session expiry', () => {
   it('redirects to login after idle timeout (simulated by clearing auth flag)', () => {
     // Allow initial data fetch
     cy.fixture('microapps.json').then((data) => {
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
     });
 
     cy.visit('/', {
@@ -33,7 +33,7 @@ describe('Session expiry', () => {
       },
     });
 
-    cy.intercept('GET', '/api/micro-apps', { statusCode: 401, body: { message: 'Unauthorized' } }).as('getMicroApps401');
+    cy.intercept('GET', '/api/micro-apps*', { statusCode: 401, body: { message: 'Unauthorized' } }).as('getMicroApps401');
 
     // Trigger initial load which will hit the 401
     cy.wait('@getMicroApps401');

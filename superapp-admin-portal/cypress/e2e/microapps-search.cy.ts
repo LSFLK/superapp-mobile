@@ -2,7 +2,7 @@ describe('MicroApps search with debounce', () => {
   it('debounces requests and filters results', () => {
     cy.fixture('microapps-paged.json').then((data) => {
       // Initial list (no query)
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('initial');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('initial');
 
       // Debounced search requests with q param; reply dynamically
       cy.intercept('GET', /\/api\/micro-apps\?q=.*/, (req) => {

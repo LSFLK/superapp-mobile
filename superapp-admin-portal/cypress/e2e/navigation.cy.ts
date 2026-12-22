@@ -6,7 +6,7 @@ describe('Navigation', () => {
 
   it('shows app shell after auth bypass + intercept', () => {
     cy.fixture('microapps.json').then((data) => {
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
     });
     cy.visit('/', {
       onBeforeLoad(win) {

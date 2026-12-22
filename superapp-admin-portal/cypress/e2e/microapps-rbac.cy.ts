@@ -3,7 +3,7 @@
 describe('MicroApps RBAC - limited roles hide/disable actions', () => {
   it('with non-admin roles, actions are disabled', () => {
     cy.fixture('microapps-paged.json').then((data) => {
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
     });
 
     cy.visit('/', {
@@ -33,7 +33,7 @@ describe('MicroApps RBAC - limited roles hide/disable actions', () => {
 
   it('with admin role, actions are enabled', () => {
     cy.fixture('microapps-paged.json').then((data) => {
-      cy.intercept('GET', '/api/micro-apps', { statusCode: 200, body: data }).as('getMicroApps');
+      cy.intercept('GET', '/api/micro-apps*', { statusCode: 200, body: data }).as('getMicroApps');
     });
 
     cy.visit('/', {

@@ -9,7 +9,7 @@ describe('Forbidden (403) state rendering', () => {
   });
 
   it('shows Not authorized on MicroApps when /micro-apps returns 403', () => {
-    cy.intercept('GET', '/api/micro-apps', {
+    cy.intercept('GET', '/api/micro-apps*', {
       statusCode: 403,
       body: { message: 'Forbidden' },
     }).as('getMicroApps403');

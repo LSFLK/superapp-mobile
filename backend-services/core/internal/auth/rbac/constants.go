@@ -16,6 +16,7 @@
 package rbac
 
 const (
-	GroupAdmin = "admin"
-	GroupUser  = "user"
+	GroupAdmin         = "admin"
+	GroupSuperAppAdmin = "superapp-admin"
+	GroupUser          = "user"
 )

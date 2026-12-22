@@ -24,6 +24,7 @@ import (
 
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/api/v1/dto"
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/auth"
+	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/auth/rbac"
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/models"
 
 	"github.com/go-chi/chi/v5"
@@ -40,6 +41,10 @@ func NewMicroAppHandler(db *gorm.DB) *MicroAppHandler {
 
 // MicroAppHandler to handle fetching all micro apps
 func (h *MicroAppHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get(queryParamScope) == scopeAll {
+		h.getAllForAdmin(w, r)
+		return
+	}
 	userInfo, ok := auth.GetUserInfo(r.Context())
 	if !ok {
 		http.Error(w, errUserInfoNotFound, http.StatusUnauthorized)
@@ -73,6 +78,38 @@ func (h *MicroAppHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	for _, app := range apps {
 		appResponse := h.convertToResponseFromPreloaded(app)
 		response = append(response, appResponse)
+	}
+	if err := writeJSON(w, http.StatusOK, response); err != nil {
+		slog.Error("Failed to write JSON response", "error", err)
+		http.Error(w, errFailedToWriteResponse, http.StatusInternalServerError)
+	}
+}
+
+// Returns every active micro app, whichever groups it is shared with, so that admins can manage them all
+func (h *MicroAppHandler) getAllForAdmin(w http.ResponseWriter, r *http.Request) {
+	userInfo, ok := auth.GetUserInfo(r.Context())
+	if !ok {
+		http.Error(w, errUserInfoNotFound, http.StatusUnauthorized)
+		return
+	}
+	if !rbac.HasAnyGroup(userInfo.Groups, rbac.AdminGroups...) {
+		slog.Warn("Non-admin user requested all micro apps", "email", userInfo.Email, "groups", userInfo.Groups)
+		http.Error(w, errForbidden, http.StatusForbidden)
+		return
+	}
+	var apps []models.MicroApp
+	if err := h.db.Where("active = ?", models.StatusActive).
+		Preload("Versions", "active = ?", models.StatusActive).
+		Preload("Roles", "active = ?", models.StatusActive).
+		Preload("Configs", "active = ?", models.StatusActive).
+		Find(&apps).Error; err != nil {
+		slog.Error(errFailedToFetchMicroAppsFromDB, "error", err)
+		http.Error(w, errFailedToFetchMicroApps, http.StatusInternalServerError)
+		return
+	}
+	response := make([]dto.MicroAppResponse, 0, len(apps))
+	for _, app := range apps {
+		response = append(response, h.convertToResponseFromPreloaded(app))
 	}
 	if err := writeJSON(w, http.StatusOK, response); err != nil {
 		slog.Error("Failed to write JSON response", "error", err)
@@ -199,6 +236,16 @@ func (h *MicroAppHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 		}
 		// Upsert roles if provided
 		if len(req.Roles) > 0 {
+			roles := make([]string, 0, len(req.Roles))
+			for _, roleReq := range req.Roles {
+				roles = append(roles, roleReq.Role)
+			}
+			// The list replaces the current one, so roles missing from it lose access
+			if err := tx.Model(&models.MicroAppRole{}).
+				Where("micro_app_id = ? AND active = ? AND role NOT IN ?", req.AppID, models.StatusActive, roles).
+				Updates(map[string]any{"active": models.StatusInactive, "updated_by": userEmail}).Error; err != nil {
+				return err
+			}
 			for _, roleReq := range req.Roles {
 				role := models.MicroAppRole{}
 				roleResult := tx.Where("micro_app_id = ? AND role = ?", req.AppID, roleReq.Role).

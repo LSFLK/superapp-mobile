@@ -3,7 +3,7 @@
 describe('MicroApps - loading skeletons', () => {
   it('shows skeletons while request in-flight, then hides after resolve', () => {
     // Delay GET to show skeleton
-    cy.intercept('GET', '/api/micro-apps', (req) => {
+    cy.intercept('GET', '/api/micro-apps*', (req) => {
       // hold the response until we explicitly send it
       // We'll use a promise to delay
       return new Promise<void>((resolve) => {

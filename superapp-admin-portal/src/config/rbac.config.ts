@@ -3,6 +3,7 @@
  * 
  * Define which groups have access to the admin portal.
  * Users must belong to at least one of these groups to access the application.
+ * Keep the list in sync with the backend (AdminGroups in internal/auth/rbac/rbac.go).
  */
 
 export const RBAC_CONFIG = {
@@ -23,7 +24,9 @@ export function hasAccess(userGroups?: string[]): boolean {
     return false;
   }
 
-  return RBAC_CONFIG.allowedGroups.some(allowedGroup => 
-    userGroups.includes(allowedGroup)
+  // Ignore case and surrounding spaces, as the backend does
+  const groups = userGroups.map((group) => group.trim().toLowerCase());
+  return RBAC_CONFIG.allowedGroups.some((allowedGroup) =>
+    groups.includes(allowedGroup)
   );
 }
