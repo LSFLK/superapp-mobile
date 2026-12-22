@@ -1,7 +1,9 @@
 import { Box, Typography, Container } from "@mui/material";
 import ConstructionIcon from "@mui/icons-material/Construction";
+import { useTranslation } from "react-i18next";
 
 const ComingSoon = () => {
+  const { t } = useTranslation();
   return (
     <Container maxWidth="md">
       <Box
@@ -16,10 +18,10 @@ const ComingSoon = () => {
           sx={{ fontSize: 80, color: "text.secondary", mb: 3 }}
         />
         <Typography variant="h4" gutterBottom fontWeight={600}>
-          Coming Soon
+          {t("comingSoon.title")}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          This feature is under development and will be available soon.
+          {t("comingSoon.message")}
         </Typography>
       </Box>
     </Container>

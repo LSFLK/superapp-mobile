@@ -4,6 +4,8 @@
  * Centralized API client for making HTTP requests
  */
 
+import i18n from "../lib/i18n";
+
 class ApiService {
   private baseUrl: string | undefined;
   private getAccessToken: (() => Promise<string>) | null = null;
@@ -76,7 +78,7 @@ class ApiService {
 
       if (!token) {
         console.error("No access token available");
-        throw new Error("No access token available. Please try again.");
+        throw new Error(i18n.t("api.noToken"));
       }
 
       const headers: Record<string, string> = {
@@ -99,12 +101,12 @@ class ApiService {
         if (this.signOut) {
           try { await this.signOut(); } catch { /* ignore */ }
         }
-        const err401: any = new Error("Unauthorized");
+        const err401: any = new Error(i18n.t("api.unauthorized"));
         err401.status = 401;
         throw err401;
       }
       if (response.status === 403) {
-        const err403: any = new Error("Not authorized");
+        const err403: any = new Error(i18n.t("common.notAuthorized"));
         err403.status = 403;
         throw err403;
       }
@@ -113,7 +115,7 @@ class ApiService {
         const parsed = await response.json().catch(() => ({
           message: `HTTP ${response.status}: ${response.statusText}`,
         }));
-        const err: any = new Error(parsed.message || "Request failed");
+        const err: any = new Error(parsed.message || i18n.t("api.requestFailed"));
         if (parsed && typeof parsed === 'object' && 'errors' in parsed) {
           err.errors = (parsed as any).errors;
         }
@@ -208,7 +210,7 @@ class ApiService {
         if (this.signOut) {
           await this.signOut();
         }
-        throw new Error("Session expired. Please sign in again.");
+        throw new Error(i18n.t("api.sessionExpired"));
       }
 
       const formData = new FormData();
@@ -235,12 +237,12 @@ class ApiService {
         if (this.signOut) {
           await this.signOut();
         }
-        const err401: any = new Error("Unauthorized");
+        const err401: any = new Error(i18n.t("api.unauthorized"));
         err401.status = 401;
         throw err401;
       }
       if (response.status === 403) {
-        const err403: any = new Error("Not authorized");
+        const err403: any = new Error(i18n.t("common.notAuthorized"));
         err403.status = 403;
         throw err403;
       }
@@ -249,7 +251,7 @@ class ApiService {
         const error = await response.json().catch(() => ({
           message: `HTTP ${response.status}: ${response.statusText}`,
         }));
-        throw new Error(error.message || "Upload failed");
+        throw new Error(error.message || i18n.t("api.uploadFailed"));
       }
 
       const result = await response.json();

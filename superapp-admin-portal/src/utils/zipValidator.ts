@@ -5,6 +5,8 @@
  * Includes magic byte verification, size limits, and content checks.
  */
 
+import i18n from "../lib/i18n";
+
 // Configuration
 const DEFAULT_MAX_SIZE_MB = 20;
 // Guard import.meta for environments where it may be undefined (e.g., Cypress unit runner)
@@ -99,7 +101,7 @@ export async function validateZipFile(
   if (!file) {
     return {
       valid: false,
-      error: "No file selected. Please choose a ZIP file to upload.",
+      error: i18n.t("zip.noFile"),
     };
   }
 
@@ -112,7 +114,7 @@ export async function validateZipFile(
   ) {
     return {
       valid: false,
-      error: `Invalid file name: "${file.name}". File name cannot be empty or just an extension.`,
+      error: i18n.t("zip.invalidName", { name: file.name }),
       details: {
         fileName: file.name,
         fileSize: file.size,
@@ -125,7 +127,7 @@ export async function validateZipFile(
   if (!file.name.toLowerCase().endsWith(".zip")) {
     return {
       valid: false,
-      error: `Invalid file type: "${file.name}". Only .zip files are accepted.`,
+      error: i18n.t("zip.invalidType", { name: file.name }),
       details: {
         fileName: file.name,
         fileSize: file.size,
@@ -139,7 +141,7 @@ export async function validateZipFile(
     return {
       valid: false,
       error:
-        "File is too small to be a valid ZIP archive. The file may be corrupted.",
+        i18n.t("zip.tooSmall"),
       details: {
         fileName: file.name,
         fileSize: file.size,
@@ -153,7 +155,7 @@ export async function validateZipFile(
     const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
     return {
       valid: false,
-      error: `File is too large (${sizeMB} MB). Maximum allowed size is ${MAX_SIZE_MB} MB.`,
+      error: i18n.t("zip.tooLarge", { size: sizeMB, max: MAX_SIZE_MB }),
       details: {
         fileName: file.name,
         fileSize: file.size,
@@ -170,7 +172,7 @@ export async function validateZipFile(
       return {
         valid: false,
         error:
-          "File is not a valid ZIP archive. The file may be corrupted or renamed.",
+          i18n.t("zip.notZip"),
         details: {
           fileName: file.name,
           fileSize: file.size,
@@ -183,7 +185,7 @@ export async function validateZipFile(
     return {
       valid: false,
       error:
-        "Unable to read file. Please try again or choose a different file.",
+        i18n.t("zip.unreadable"),
       details: {
         fileName: file.name,
         fileSize: file.size,
@@ -198,7 +200,7 @@ export async function validateZipFile(
     return {
       valid: false,
       error:
-        "ZIP file structure is invalid or corrupted. Please verify the file integrity.",
+        i18n.t("zip.badStructure"),
       details: {
         fileName: file.name,
         fileSize: file.size,

@@ -21,6 +21,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import type { MicroApp } from "../../types/microapp.types";
 import { microAppsService, apiService } from "../../services";
 import { useNotification } from "../../context";
+import { useTranslation } from "react-i18next";
 
 interface EditMicroAppDialogProps {
   open: boolean;
@@ -35,6 +36,7 @@ const EditMicroAppDialog = ({
   onSuccess,
   microApp,
 }: EditMicroAppDialogProps) => {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | undefined>();
   const [pendingIcon, setPendingIcon] = useState<File | undefined>();
@@ -79,9 +81,9 @@ const EditMicroAppDialog = ({
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.name.trim()) newErrors.name = "Name is required";
+    if (!formData.name.trim()) newErrors.name = t("microAppForm.nameRequired");
     if (!formData.description.trim())
-      newErrors.description = "Description is required";
+      newErrors.description = t("microAppForm.descriptionRequired");
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -131,13 +133,13 @@ const EditMicroAppDialog = ({
 
       // Upload icon if pending
       if (pendingIcon) {
-        showNotification("Uploading app icon...", "info");
+        showNotification(t("editMicroApp.uploadingAppIcon"), "info");
         setUploadProgress(10);
         await new Promise((res) => setTimeout(res, 0));
         const result = await apiService.uploadFile(pendingIcon);
         finalIconUrl = result.url;
         setPendingIcon(undefined);
-        showNotification("Icon uploaded successfully!", "success");
+        showNotification(t("editMicroApp.iconUploaded"), "success");
         setUploadProgress(100);
         setTimeout(() => setUploadProgress(undefined), 800);
       }
@@ -161,13 +163,13 @@ const EditMicroAppDialog = ({
       };
 
   await microAppsService.upsert(updatedMicroApp);
-      showNotification("Micro app updated successfully", "success");
+      showNotification(t("editMicroApp.updated"), "success");
       handleClose();
   onSuccess(updatedMicroApp);
     } catch (error) {
       console.error("Error updating micro app:", error);
       showNotification(
-        error instanceof Error ? error.message : "Failed to update micro app",
+        error instanceof Error ? error.message : t("editMicroApp.updateFailed"),
         "error",
       );
     } finally {
@@ -179,7 +181,7 @@ const EditMicroAppDialog = ({
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
       <DialogTitle>
         <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Typography variant="h6">Edit Micro App</Typography>
+          <Typography variant="h6">{t("editMicroApp.title")}</Typography>
           <IconButton onClick={handleClose} size="small" disabled={loading}>
             <CloseIcon />
           </IconButton>
@@ -189,14 +191,14 @@ const EditMicroAppDialog = ({
       <DialogContent>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
           <TextField
-            label="App ID"
+            label={t("microAppForm.appId")}
             value={microApp.appId}
             disabled
             fullWidth
-            helperText="App ID cannot be changed"
+            helperText={t("editMicroApp.appIdHelp")}
           />
           <TextField
-            label="Name"
+            label={t("microAppForm.name")}
             value={formData.name}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -209,7 +211,7 @@ const EditMicroAppDialog = ({
       inputProps={{ 'data-testid': 'edit-app-name' }}
           />
           <TextField
-            label="Description"
+            label={t("microAppForm.description")}
             value={formData.description}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, description: e.target.value }))
@@ -224,7 +226,7 @@ const EditMicroAppDialog = ({
       inputProps={{ 'data-testid': 'edit-app-description' }}
           />
           <TextField
-            label="Promo Text"
+            label={t("editMicroApp.promoText")}
             value={formData.promoText}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, promoText: e.target.value }))
@@ -237,14 +239,14 @@ const EditMicroAppDialog = ({
           {/* Icon Upload Section */}
           <Paper variant="outlined" sx={{ p: 3 }}>
             <Typography variant="subtitle2" gutterBottom>
-              App Icon
+              {t("editMicroApp.icon")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ display: "block", mb: 1 }}
             >
-              Upload a new icon to replace the current one (optional)
+              {t("editMicroApp.iconHelp")}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}>
               <Button
@@ -253,7 +255,7 @@ const EditMicroAppDialog = ({
                 startIcon={<CloudUploadIcon />}
                 disabled={!!uploadProgress || loading}
               >
-                {pendingIcon ? "Change Icon" : "Upload New Icon"}
+                {pendingIcon ? t("editMicroApp.changeIcon") : t("editMicroApp.uploadNewIcon")}
                 <input
                   type="file"
                   hidden
@@ -262,7 +264,7 @@ const EditMicroAppDialog = ({
                     const file = e.target.files?.[0];
                     if (file) {
                       setPendingIcon(file);
-                      showNotification(`Icon selected: ${file.name}`, "info");
+                      showNotification(t("editMicroApp.iconSelected", { name: file.name }), "info");
                     }
                   }}
                   data-testid="edit-app-upload-icon-input"
@@ -270,7 +272,7 @@ const EditMicroAppDialog = ({
               </Button>
               {pendingIcon && (
                 <Chip
-                  label={`Selected: ${pendingIcon.name}`}
+                  label={t("common.selectedFile", { name: pendingIcon.name })}
                   color="info"
                   size="small"
                   onDelete={() => setPendingIcon(undefined)}
@@ -290,7 +292,7 @@ const EditMicroAppDialog = ({
                   sx={{ mt: 0.5, display: "block" }}
                   data-testid="edit-app-icon-uploading"
                 >
-                  Uploading icon...
+                  {t("editMicroApp.uploadingIcon")}
                 </Typography>
               </>
             )}
@@ -299,15 +301,15 @@ const EditMicroAppDialog = ({
           {/* Roles Section */}
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Roles
+              {t("microAppForm.roles")}
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-              Assign roles/groups that can access this micro-app
+              {t("editMicroApp.rolesHelp")}
             </Typography>
             <Box sx={{ display: "flex", gap: 1, mb: 1 }}>
               <TextField
-                label="Role/Group Name"
-                placeholder="e.g., admin, employee"
+                label={t("microAppForm.roleName")}
+                placeholder={t("microAppForm.rolePlaceholder")}
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value)}
                 onKeyPress={(e) => {
@@ -349,7 +351,7 @@ const EditMicroAppDialog = ({
                 color="text.secondary"
                 sx={{ fontStyle: "italic", display: "block", mt: 1 }}
               >
-                No roles assigned. Add at least one role.
+                {t("editMicroApp.noRoles")}
               </Typography>
             )}
           </Box>
@@ -357,15 +359,15 @@ const EditMicroAppDialog = ({
           {/* Allowed Functions Section */}
           <Box>
             <Typography variant="subtitle2" gutterBottom>
-              Capabilities
+              {t("microAppForm.capabilities")}
             </Typography>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-              Specify which bridge functions this micro-app can access
+              {t("editMicroApp.capabilitiesHelp")}
             </Typography>
             <Box sx={{ display: "flex", gap: 1, mb: 1 }}>
               <TextField
-                label="Function Name"
-                placeholder="e.g., requestToken, requestCamera"
+                label={t("microAppForm.functionName")}
+                placeholder={t("microAppForm.functionPlaceholder")}
                 value={newFunction}
                 onChange={(e) => setNewFunction(e.target.value)}
                 onKeyPress={(e) => {
@@ -407,7 +409,7 @@ const EditMicroAppDialog = ({
                 color="text.secondary"
                 sx={{ fontStyle: "italic", display: "block", mt: 1 }}
               >
-                No functions specified. Micro-app cannot access any bridge functions.
+                {t("editMicroApp.noFunctions")}
               </Typography>
             )}
           </Box>
@@ -425,17 +427,17 @@ const EditMicroAppDialog = ({
                 disabled={loading}
               />
             }
-            label="Mandatory App"
+            label={t("editMicroApp.mandatory")}
           />
         </Box>
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button onClick={handleClose} disabled={loading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
   <Button variant="contained" onClick={handleSubmit} disabled={loading} data-testid="edit-app-update">
-          {loading ? "Updating..." : "Update"}
+          {loading ? t("editMicroApp.updating") : t("editMicroApp.submit")}
         </Button>
       </DialogActions>
     </Dialog>

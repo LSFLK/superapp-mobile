@@ -38,8 +38,10 @@ import { useNotification } from "../context";
 import { microAppsService } from "../services";
 import { ConfirmDialog, EditMicroAppDialog, AddVersionDialog } from "..";
 import AddMicroAppDialog from "../components/ui/AddMicroAppDialog";
+import { useTranslation } from "react-i18next";
 
 const MicroApps = () => {
+  const { t } = useTranslation();
   // const { state } = useAuth();
   // const userRoles = (state.roles ?? []).map((r) => r.toLowerCase());
   const [microApps, setMicroApps] = useState<MicroApp[]>([]);
@@ -96,7 +98,7 @@ const MicroApps = () => {
         setForbidden(true);
       } else {
         showNotification(
-          error instanceof Error ? error.message : "Failed to load micro apps",
+          error instanceof Error ? error.message : t("microApps.loadFailed"),
           "error",
         );
       }
@@ -160,13 +162,13 @@ const MicroApps = () => {
 
     try {
       await microAppsService.delete(appId);
-      showNotification("Micro app deleted successfully", "success");
+      showNotification(t("microApps.deleted"), "success");
       // Refresh the list
       fetchMicroApps();
     } catch (error) {
       console.error("Error deleting micro app:", error);
       showNotification(
-        error instanceof Error ? error.message : "Failed to delete micro app",
+        error instanceof Error ? error.message : t("microApps.deleteFailed"),
         "error",
       );
     }
@@ -248,10 +250,10 @@ const MicroApps = () => {
         <Paper sx={{ p: 6, textAlign: 'center', borderRadius: 3 }}>
           <AppsIcon sx={{ fontSize: 56, color: 'warning.main', mb: 2 }} />
           <Typography variant="h5" fontWeight={600} gutterBottom>
-            Not authorized
+            {t("common.notAuthorized")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            You don't have permission to view Micro Apps. Contact your administrator if you believe this is a mistake.
+            {t("microApps.forbidden")}
           </Typography>
         </Paper>
       </Container>
@@ -281,15 +283,15 @@ const MicroApps = () => {
               fontWeight={700}
               gutterBottom
             >
-              Micro Apps
+              {t("microApps.title")}
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Manage and deploy your micro applications
+              {t("microApps.subtitle")}
             </Typography>
           </Box>
           <TextField
             size="small"
-            placeholder="Search micro apps..."
+            placeholder={t("microApps.search")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             inputProps={{ "data-testid": "microapps-search" }}
@@ -315,7 +317,7 @@ const MicroApps = () => {
               transition: "all 0.2s",
             }}
           >
-            Add Micro App
+            {t("microApps.add")}
           </Button>
         </Box>
       </Box>
@@ -352,7 +354,7 @@ const MicroApps = () => {
             gutterBottom
             sx={{ color: "text.primary", mb: 1 }}
           >
-            No Micro Apps Yet
+            {t("microApps.emptyTitle")}
           </Typography>
           <Typography
             variant="body1"
@@ -363,8 +365,7 @@ const MicroApps = () => {
               mb: 4,
             }}
           >
-            Start building your ecosystem by adding your first micro
-            application. It only takes a few clicks!
+            {t("microApps.emptyMessage")}
           </Typography>
           <Button
             variant="contained"
@@ -381,7 +382,7 @@ const MicroApps = () => {
               boxShadow: 2,
             }}
           >
-            Add Your First App
+            {t("microApps.addFirst")}
           </Button>
         </Paper>
       ) : (
@@ -421,20 +422,22 @@ const MicroApps = () => {
                       <Box display="flex" gap={1} flexWrap="wrap">
                         <Chip
                           label={
-                            app.isMandatory === 1 ? "Mandatory" : "Optional"
+                            app.isMandatory === 1 ? t("microApps.mandatory") : t("microApps.optional")
                           }
                           color={app.isMandatory === 1 ? "primary" : "default"}
                           size="small"
                         />
                         <Chip
                           data-testid={`microapp-status-${app.appId}`}
-                          label={app.isActive === 0 ? "Inactive" : "Active"}
+                          label={app.isActive === 0 ? t("microApps.inactive") : t("microApps.active")}
                           color={app.isActive === 0 ? "warning" : "success"}
                           size="small"
                           variant="outlined"
                         />
                         <Chip
-                          label={`${app.versions.length} version${app.versions.length !== 1 ? "s" : ""}`}
+                          label={t("microApps.versionCount", {
+                            count: app.versions.length,
+                          })}
                           size="small"
                           variant="outlined"
                         />
@@ -464,7 +467,7 @@ const MicroApps = () => {
                     display="block"
                     mb={1.5}
                   >
-                    App Id : {app.appId}
+                    {t("microApps.appId")} : {app.appId}
                   </Typography>
 
                   <Box display="flex" alignItems="center" gap={0.5} flexWrap="wrap">
@@ -472,7 +475,7 @@ const MicroApps = () => {
                       variant="caption"
                       color="text.secondary"
                     >
-                      Roles:
+                      {t("microApps.roles")}:
                     </Typography>
                     {app.roles.slice(0, 3).map((role, index) => (
                       <Chip
@@ -506,7 +509,7 @@ const MicroApps = () => {
                           variant="caption"
                           color="text.secondary"
                         >
-                          Capabilities:
+                          {t("microApps.capabilities")}:
                         </Typography>
                         {allowedFunctions.slice(0, 3).map((func, index) => (
                           <Chip
@@ -545,8 +548,12 @@ const MicroApps = () => {
                       }
                       sx={{ textTransform: "none", mb: 1 }}
                     >
-                      {expandedCards.has(app.appId) ? "Hide" : "Show"} Versions
-                      ({app.versions.length})
+                      {t(
+                        expandedCards.has(app.appId)
+                          ? "microApps.hideVersions"
+                          : "microApps.showVersions",
+                        { total: app.versions.length },
+                      )}
                     </Button>
                     <Collapse in={expandedCards.has(app.appId)}>
                       <Divider sx={{ mb: 1 }} />
@@ -591,10 +598,14 @@ const MicroApps = () => {
                                   variant="subtitle2"
                                   fontWeight={600}
                                 >
-                                  Version {version.version}
+                                  {t("microApps.version", {
+                                    version: version.version,
+                                  })}
                                 </Typography>
                                 <Chip
-                                  label={`Build ${version.build}`}
+                                  label={t("microAppForm.build", {
+                                    build: version.build,
+                                  })}
                                   size="small"
                                   sx={{ fontSize: "0.65rem", height: 18 }}
                                 />
@@ -640,7 +651,7 @@ const MicroApps = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
-                                    Download Package
+                                    {t("microApps.download")}
                                   </Typography>
                                 </Box>
                               )}
@@ -653,7 +664,7 @@ const MicroApps = () => {
                 </CardContent>
 
         <CardActions sx={{ p: 2, pt: 0, justifyContent: "flex-end" }}>
-                  <Tooltip title="More actions">
+                  <Tooltip title={t("microApps.moreActions")}>
                     <IconButton
                       size="small"
                       onClick={(e) => handleMenuOpen(e, app)}
@@ -701,14 +712,14 @@ const MicroApps = () => {
           <ListItemIcon>
             <EditIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Edit Information</ListItemText>
+          <ListItemText>{t("microApps.edit")}</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleAddVersion} //disabled={!canManage} 
         data-testid="microapp-menu-add-version">
           <ListItemIcon>
             <NewReleasesIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Add New Version</ListItemText>
+          <ListItemText>{t("microApps.addVersion")}</ListItemText>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -727,18 +738,18 @@ const MicroApps = () => {
           <ListItemIcon>
             <DeleteIcon fontSize="small" color="error" />
           </ListItemIcon>
-          <ListItemText>Delete</ListItemText>
+          <ListItemText>{t("common.delete")}</ListItemText>
         </MenuItem>
       </Menu>
 
       <ConfirmDialog
         open={deleteDialog.open}
-        title="Delete Micro App"
-        message={`Are you sure you want to delete "${deleteDialog.appName}"? This action cannot be undone.`}
+        title={t("microApps.deleteTitle")}
+        message={t("microApps.deleteMessage", { name: deleteDialog.appName })}
         onConfirm={handleDeleteConfirm}
         onCancel={handleDeleteCancel}
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t("common.delete")}
+        cancelText={t("common.cancel")}
         confirmColor="error"
       />
 

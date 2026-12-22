@@ -12,26 +12,28 @@ import AppsIcon from "@mui/icons-material/Apps";
 import { useNavigate } from "react-router-dom";
 import Header from "../common/Header";
 import Footer from "../common/Footer";
+import { useTranslation } from "react-i18next";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 export default function Layout({ children }: LayoutProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const menuItems = [
     {
-      title: "Micro Apps",
+      title: t("nav.microApps"),
       icon: <AppsIcon sx={{ color: "#1976d2" }} />,
       path: "/",
     },
     {
-      title: "Users",
+      title: t("nav.users"),
       icon: <PeopleIcon sx={{ color: "#2e7d32" }} />,
       path: "/users",
     },
     {
-      title: "Analytics",
+      title: t("nav.analytics"),
       icon: <BarChartIcon sx={{ color: "#ed6c02" }} />,
       path: "/analytics",
     },
@@ -74,7 +76,7 @@ export default function Layout({ children }: LayoutProps) {
         >
           <img
             src="/icon.svg"
-            alt="App Icon"
+            alt={t("nav.appIcon")}
             style={{ width: 48, height: 48 }}
           />
         </Box>

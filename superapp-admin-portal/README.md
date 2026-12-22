@@ -12,6 +12,7 @@ This is the Admin Portal for SuperApp, built using Vite for fast development and
 - Analytics dashboard
 - System configuration
 - Responsive UI
+- English, Sinhala and Tamil interface
 - Authentication and authorization via JWT tokens
 
 ### Configuring Allowed Groups
@@ -23,6 +24,14 @@ export const RBAC_CONFIG = {
   allowedGroups: ['admin'] as const,
 } as const;
 ```
+
+### Languages
+
+Admins choose English, Sinhala or Tamil from the header. The choice is saved in `localStorage` (`app-language`). Until one is made, the portal uses the browser's language if it is supported, otherwise English.
+
+All text lives in `src/locales/`. To change or add text, edit the same key in `en.json`, `si.json` and `ta.json`, then use it with `t("section.key")`. To add a language, add its file, then register it in `src/lib/i18n.ts` and `src/lib/muiLocales.ts`.
+
+Messages sent by the backend are shown as received, in English.
 
 ## Tech Stack
 

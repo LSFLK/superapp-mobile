@@ -17,8 +17,10 @@ import { useAuth } from "../lib/auth-context";
 import LoginIcon from "@mui/icons-material/Login";
 import loginBanner from "../assets/images/login-banner.png";
 import { createAppTheme } from "../theme";
+import { useTranslation } from "react-i18next";
 
 export default function Login() {
+  const { t } = useTranslation();
   const { signIn } = useAuth();
 
   // Always use light theme for login page
@@ -50,7 +52,7 @@ export default function Login() {
           >
             <img
               src={loginBanner}
-              alt="SuperApp Admin Portal"
+              alt={t("common.appName")}
               style={{
                 width: "100%",
                 height: "auto",
@@ -62,11 +64,11 @@ export default function Login() {
               gutterBottom
               sx={{ fontWeight: 200, color: "primary.main" }}
             >
-              SuperApp Admin Portal
+              {t("common.appName")}
             </Typography>
 
             <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-              Sign in to manage your applications
+              {t("login.subtitle")}
             </Typography>
 
             <Button
@@ -77,11 +79,11 @@ export default function Login() {
               startIcon={<LoginIcon />}
               sx={{ py: 1.5 }}
             >
-              Sign In
+              {t("login.signIn")}
             </Button>
 
             <Typography variant="caption" color="text.secondary" sx={{ mt: 3, display: "block" }}>
-              Secure sign-in enabled
+              {t("login.secure")}
             </Typography>
           </Paper>
         </Container>

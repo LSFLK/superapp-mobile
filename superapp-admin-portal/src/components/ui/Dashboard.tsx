@@ -17,31 +17,33 @@ import { useNavigate } from "react-router-dom";
 import AppsIcon from "@mui/icons-material/Apps";
 import PeopleIcon from "@mui/icons-material/People";
 import BarChartIcon from "@mui/icons-material/BarChart";
+import { useTranslation } from "react-i18next";
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { state } = useAuth();
   const navigate = useNavigate();
-  const username = state.username || "User";
+  const username = state.username || t("common.user");
   const displayName = username.split("@")[0] || username;
 
   const menuItems = [
     {
-      title: "Micro Apps",
-      description: "Upload and manage micro applications",
+      title: t("nav.microApps"),
+      description: t("dashboard.microAppsDescription"),
       icon: AppsIcon,
       path: "/microapps",
       color: "#1976d2",
     },
     {
-      title: "Users",
-      description: "Add and manage users (single or bulk)",
+      title: t("nav.users"),
+      description: t("dashboard.usersDescription"),
       icon: PeopleIcon,
       path: "/users",
       color: "#2e7d32",
     },
     {
-      title: "Analytics",
-      description: "View app usage and statistics",
+      title: t("nav.analytics"),
+      description: t("dashboard.analyticsDescription"),
       icon: BarChartIcon,
       path: "/analytics",
       color: "#ed6c02",
@@ -74,10 +76,10 @@ export default function Dashboard() {
       >
         <Box sx={{ position: "relative", zIndex: 1 }}>
           <Typography variant="h1" gutterBottom sx={{ fontWeight: 100 }}>
-            Welcome, {displayName}!
+            {t("dashboard.welcome", { name: displayName })}
           </Typography>
           <Typography variant="h6" sx={{ opacity: 0.9, fontWeight: 400 }}>
-            Manage your super app ecosystem
+            {t("dashboard.subtitle")}
           </Typography>
         </Box>
       </Paper>

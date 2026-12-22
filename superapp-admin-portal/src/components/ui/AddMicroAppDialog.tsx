@@ -28,6 +28,7 @@ import { microAppsService, apiService } from "../../services";
 import { useNotification } from "../../context";
 import { validateZipFile } from "../../utils";
 import { isDev } from "../../utils/env";
+import { useTranslation } from "react-i18next";
 
 interface AddMicroAppDialogProps {
   open: boolean;
@@ -36,18 +37,25 @@ interface AddMicroAppDialogProps {
 }
 
 const steps = [
-  "Basic Information",
-  "Upload Assets",
-  "Version Details",
-  "Roles & Capabilities",
-  "Review",
-];
+  "addMicroApp.stepBasic",
+  "addMicroApp.stepAssets",
+  "addMicroApp.stepVersion",
+  "addMicroApp.stepRoles",
+  "addMicroApp.stepReview",
+] as const;
+
+const selectedMessages = {
+  icon: "addMicroApp.iconSelected",
+  banner: "addMicroApp.bannerSelected",
+  zip: "addMicroApp.packageSelected",
+} as const;
 
 const AddMicroAppDialog = ({
   open,
   onClose,
   onSuccess,
 }: AddMicroAppDialogProps) => {
+  const { t } = useTranslation();
   const bypass = typeof window !== "undefined" && isDev() && window.localStorage?.getItem("e2e-auth") === "1";
   const [activeStep, setActiveStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -117,7 +125,7 @@ const AddMicroAppDialog = ({
           iconUrl: prev.iconUrl || "/uploads/test-icon.png",
           version: { ...prev.version, iconUrl: prev.version.iconUrl || "/uploads/test-icon.png" },
         }));
-        showNotification("Assets uploaded successfully!", "success");
+        showNotification(t("addMicroApp.assetsUploaded"), "success");
         setActiveStep((prev) => prev + 1);
         return;
       }
@@ -126,12 +134,12 @@ const AddMicroAppDialog = ({
         setLoading(true);
 
         if (pendingFiles.icon) {
-          showNotification("Uploading icon...", "info");
+          showNotification(t("addMicroApp.uploadingIcon"), "info");
           await uploadFile(pendingFiles.icon, "icon");
         }
 
         if (pendingFiles.banner) {
-          showNotification("Uploading banner...", "info");
+          showNotification(t("addMicroApp.uploadingBanner"), "info");
           await uploadFile(pendingFiles.banner, "banner");
         }
 
@@ -140,11 +148,11 @@ const AddMicroAppDialog = ({
           icon: undefined,
           banner: undefined,
         }));
-        showNotification("Assets uploaded successfully!", "success");
+        showNotification(t("addMicroApp.assetsUploaded"), "success");
       } catch (error) {
         console.error("Upload error:", error);
         showNotification(
-          error instanceof Error ? error.message : "Failed to upload assets",
+          error instanceof Error ? error.message : t("addMicroApp.assetsFailed"),
           "error",
         );
         setLoading(false);
@@ -158,7 +166,7 @@ const AddMicroAppDialog = ({
           ...prev,
           version: { ...prev.version, downloadUrl: prev.version.downloadUrl || "/uploads/test.zip" },
         }));
-        showNotification("App package uploaded successfully!", "success");
+        showNotification(t("addMicroApp.packageUploaded"), "success");
         setActiveStep((prev) => prev + 1);
         return;
       }
@@ -167,18 +175,18 @@ const AddMicroAppDialog = ({
         setLoading(true);
 
         if (pendingFiles.zip) {
-          showNotification("Uploading app package...", "info");
+          showNotification(t("microAppForm.uploadingPackage"), "info");
           await uploadFile(pendingFiles.zip, "zip");
         }
 
         setPendingFiles((prev) => ({ ...prev, zip: undefined }));
-        showNotification("App package uploaded successfully!", "success");
+        showNotification(t("addMicroApp.packageUploaded"), "success");
       } catch (error) {
         console.error("Upload error:", error);
         showNotification(
           error instanceof Error
             ? error.message
-            : "Failed to upload app package",
+            : t("addMicroApp.packageFailed"),
           "error",
         );
         setLoading(false);
@@ -227,31 +235,31 @@ const AddMicroAppDialog = ({
 
     switch (step) {
       case 0: // Basic Information
-        if (!formData.appId.trim()) newErrors.appId = "App ID is required";
-        if (!formData.name.trim()) newErrors.name = "Name is required";
+        if (!formData.appId.trim()) newErrors.appId = t("addMicroApp.appIdRequired");
+        if (!formData.name.trim()) newErrors.name = t("microAppForm.nameRequired");
         if (!formData.description.trim())
-          newErrors.description = "Description is required";
+          newErrors.description = t("microAppForm.descriptionRequired");
         break;
       case 1: // Upload Assets
         if (!bypass) {
           if (!formData.iconUrl && !pendingFiles.icon)
-            newErrors.iconUrl = "App icon is required";
+            newErrors.iconUrl = t("addMicroApp.iconRequired");
         }
         // Banner is optional
         break;
       case 2: // Version Details
         if (!formData.version.version.trim())
-          newErrors.version = "Version is required";
+          newErrors.version = t("microAppForm.versionRequired");
         if (!formData.version.releaseNotes.trim())
-          newErrors.releaseNotes = "Release notes are required";
+          newErrors.releaseNotes = t("microAppForm.releaseNotesRequired");
         if (!bypass) {
           if (!formData.version.downloadUrl && !pendingFiles.zip)
-            newErrors.downloadUrl = "App package (ZIP) is required";
+            newErrors.downloadUrl = t("microAppForm.packageRequired");
         }
         break;
       case 3: // Roles
         if (formData.roles.length === 0)
-          newErrors.roles = "At least one role is required";
+          newErrors.roles = t("addMicroApp.roleRequired");
         break;
     }
 
@@ -311,14 +319,14 @@ const AddMicroAppDialog = ({
         const validation = await validateZipFile(file);
 
         if (!validation.valid) {
-          showNotification(validation.error || "Invalid ZIP file", "error");
+          showNotification(validation.error || t("addMicroApp.invalidZip"), "error");
           return;
         }
       }
 
       setPendingFiles((prev) => ({ ...prev, [type]: file }));
       showNotification(
-        `${type === "icon" ? "Icon" : type === "banner" ? "Banner" : "App package"} selected. Click Next to upload.`,
+        t(selectedMessages[type]),
         "info",
       );
     } else {
@@ -397,7 +405,7 @@ const AddMicroAppDialog = ({
       };
 
       await microAppsService.upsert(microApp);
-      showNotification("Micro app created successfully", "success");
+      showNotification(t("addMicroApp.created"), "success");
       handleClose();
       onSuccess();
     } catch (error) {
@@ -412,7 +420,7 @@ const AddMicroAppDialog = ({
         setErrors(mapped);
       } else {
         showNotification(
-          error instanceof Error ? error.message : "Failed to create micro app",
+          error instanceof Error ? error.message : t("addMicroApp.createFailed"),
           "error",
         );
       }
@@ -427,7 +435,7 @@ const AddMicroAppDialog = ({
         return (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
             <TextField
-              label="App ID"
+              label={t("microAppForm.appId")}
               placeholder="com.example.myapp"
               value={formData.appId}
               onChange={(e) => {
@@ -436,14 +444,14 @@ const AddMicroAppDialog = ({
               }}
               error={!!errors.appId}
               helperText={
-                errors.appId || "Unique identifier (e.g., com.wso2.leaveapp)"
+                errors.appId || t("addMicroApp.appIdHelp")
               }
               fullWidth
               required
               inputProps={{ "data-testid": "add-app-appId" }}
             />
             <TextField
-              label="App Name"
+              label={t("addMicroApp.appName")}
               value={formData.name}
               onChange={(e) => {
                 setFormData((prev) => ({ ...prev, name: e.target.value }));
@@ -466,7 +474,7 @@ const AddMicroAppDialog = ({
               inputProps={{ "data-testid": "add-app-name" }}
             />
             <TextField
-              label="Description"
+              label={t("microAppForm.description")}
               value={formData.description}
               onChange={(e) => {
                 setFormData((prev) => ({
@@ -484,12 +492,12 @@ const AddMicroAppDialog = ({
               inputProps={{ "data-testid": "add-app-description" }}
             />
             <TextField
-              label="Promotional Text"
+              label={t("addMicroApp.promoText")}
               value={formData.promoText}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, promoText: e.target.value }))
               }
-              helperText="Short tagline for the app"
+              helperText={t("addMicroApp.promoHelp")}
               fullWidth
               inputProps={{ "data-testid": "add-app-promo" }}
             />
@@ -506,7 +514,7 @@ const AddMicroAppDialog = ({
                   }
                 />
               }
-              label="Mandatory App (users must install this app)"
+              label={t("addMicroApp.mandatoryLabel")}
             />
           </Box>
         );
@@ -516,14 +524,14 @@ const AddMicroAppDialog = ({
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mt: 2 }}>
             <Paper variant="outlined" sx={{ p: 3 }}>
               <Typography variant="subtitle2" gutterBottom>
-                App Icon (128x128 PNG) *
+                {t("addMicroApp.iconTitle")}
               </Typography>
               <Typography
                 variant="caption"
                 color="text.secondary"
                 sx={{ display: "block", mb: 1 }}
               >
-                Required size: 128x128px. Formats: PNG, JPEG
+                {t("addMicroApp.iconHelp")}
               </Typography>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}
@@ -534,7 +542,7 @@ const AddMicroAppDialog = ({
                   startIcon={<CloudUploadIcon />}
                   disabled={!!uploadProgress.icon}
                 >
-                  Upload Icon
+                  {t("addMicroApp.uploadIcon")}
                   <input
                     type="file"
                     hidden
@@ -548,7 +556,7 @@ const AddMicroAppDialog = ({
                 </Button>
                 {pendingFiles.icon && !formData.iconUrl && (
                   <Chip
-                    label={`Selected: ${pendingFiles.icon.name}`}
+                    label={t("common.selectedFile", { name: pendingFiles.icon.name })}
                     color="info"
                     size="small"
                     onDelete={() => handleFileSelect(null, "icon")}
@@ -556,7 +564,7 @@ const AddMicroAppDialog = ({
                 )}
                 {formData.iconUrl && (
                   <Chip
-                    label="Uploaded"
+                    label={t("common.uploaded")}
                     color="success"
                     size="small"
                     onDelete={() =>
@@ -585,14 +593,14 @@ const AddMicroAppDialog = ({
 
             <Paper variant="outlined" sx={{ p: 3 }}>
               <Typography variant="subtitle2" gutterBottom>
-                Banner Image (for app store) - Optional
+                {t("addMicroApp.bannerTitle")}
               </Typography>
               <Typography
                 variant="caption"
                 color="text.secondary"
                 sx={{ display: "block", mb: 1 }}
               >
-                Recommended size: 1200x400px. Formats: PNG, JPEG
+                {t("addMicroApp.bannerHelp")}
               </Typography>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}
@@ -603,7 +611,7 @@ const AddMicroAppDialog = ({
                   startIcon={<CloudUploadIcon />}
                   disabled={!!uploadProgress.banner}
                 >
-                  Upload Banner
+                  {t("addMicroApp.uploadBanner")}
                   <input
                     type="file"
                     hidden
@@ -617,7 +625,7 @@ const AddMicroAppDialog = ({
                 </Button>
                 {pendingFiles.banner && !formData.bannerImageUrl && (
                   <Chip
-                    label={`Selected: ${pendingFiles.banner.name}`}
+                    label={t("common.selectedFile", { name: pendingFiles.banner.name })}
                     color="info"
                     size="small"
                     onDelete={() => handleFileSelect(null, "banner")}
@@ -625,7 +633,7 @@ const AddMicroAppDialog = ({
                 )}
                 {formData.bannerImageUrl && (
                   <Chip
-                    label="Uploaded"
+                    label={t("common.uploaded")}
                     color="success"
                     size="small"
                     onDelete={() =>
@@ -658,7 +666,7 @@ const AddMicroAppDialog = ({
         return (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
             <TextField
-              label="Version"
+              label={t("microAppForm.version")}
               placeholder="1.0.0"
               value={formData.version.version}
               onChange={(e) => {
@@ -685,7 +693,7 @@ const AddMicroAppDialog = ({
               inputProps={{ "data-testid": "add-app-version" }}
             />
             <TextField
-              label="Build Number"
+              label={t("microAppForm.buildNumber")}
               type="number"
               value={formData.version.build}
               onChange={(e) =>
@@ -702,7 +710,7 @@ const AddMicroAppDialog = ({
               inputProps={{ "data-testid": "add-app-build" }}
             />
             <TextField
-              label="Release Notes"
+              label={t("microAppForm.releaseNotes")}
               value={formData.version.releaseNotes}
               onChange={(e) => {
                 setFormData((prev) => ({
@@ -721,7 +729,7 @@ const AddMicroAppDialog = ({
             />
             <Paper variant="outlined" sx={{ p: 3 }}>
               <Typography variant="subtitle2" gutterBottom>
-                App Package (ZIP file) *
+                {t("addMicroApp.packageTitle")}
               </Typography>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}
@@ -733,7 +741,7 @@ const AddMicroAppDialog = ({
                   disabled={!!uploadProgress.zip}
                   data-testid="add-app-upload-zip"
                 >
-                  Upload ZIP
+                  {t("microAppForm.uploadZip")}
                   <input
                     type="file"
                     hidden
@@ -747,7 +755,7 @@ const AddMicroAppDialog = ({
                 </Button>
                 {pendingFiles.zip && !formData.version.downloadUrl && (
                   <Chip
-                    label={`Selected: ${pendingFiles.zip.name}`}
+                    label={t("common.selectedFile", { name: pendingFiles.zip.name })}
                     color="info"
                     size="small"
                     onDelete={() => handleFileSelect(null, "zip")}
@@ -755,7 +763,7 @@ const AddMicroAppDialog = ({
                 )}
                 {formData.version.downloadUrl && (
                   <Chip
-                    label="Uploaded"
+                    label={t("common.uploaded")}
                     color="success"
                     size="small"
                     onDelete={() =>
@@ -793,12 +801,12 @@ const AddMicroAppDialog = ({
             {/* Roles Section */}
             <Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>
-                Assign roles/groups that can access this micro app
+                {t("addMicroApp.rolesHelp")}
               </Typography>
               <Box sx={{ display: "flex", gap: 1 }}>
                 <TextField
-                  label="Role/Group Name"
-                  placeholder="e.g., admin, employee"
+                  label={t("microAppForm.roleName")}
+                  placeholder={t("microAppForm.rolePlaceholder")}
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value)}
                   onKeyPress={(e) => {
@@ -838,7 +846,7 @@ const AddMicroAppDialog = ({
                   color="text.secondary"
                   sx={{ fontStyle: "italic", mt: 1 }}
                 >
-                  No roles assigned yet. Add at least one role.
+                  {t("addMicroApp.noRoles")}
                 </Typography>
               )}
             </Box>
@@ -846,15 +854,15 @@ const AddMicroAppDialog = ({
             {/* Allowed Functions Section */}
             <Box>
               <Typography variant="body2" color="text.secondary" gutterBottom>
-                Capabilites
+                {t("microAppForm.capabilities")}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                Specify which bridge functions this micro-app can access (e.g., requestToken, requestCamera)
+                {t("addMicroApp.capabilitiesHelp")}
               </Typography>
               <Box sx={{ display: "flex", gap: 1 }}>
                 <TextField
-                  label="Function Name"
-                  placeholder="e.g., requestToken, requestCamera"
+                  label={t("microAppForm.functionName")}
+                  placeholder={t("microAppForm.functionPlaceholder")}
                   value={newFunction}
                   onChange={(e) => setNewFunction(e.target.value)}
                   onKeyPress={(e) => {
@@ -893,7 +901,7 @@ const AddMicroAppDialog = ({
                   color="text.secondary"
                   sx={{ fontStyle: "italic", mt: 1 }}
                 >
-                  No functions specified. Micro-app will have default permissions.
+                  {t("addMicroApp.noFunctions")}
                 </Typography>
               )}
             </Box>
@@ -904,46 +912,46 @@ const AddMicroAppDialog = ({
         return (
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6" gutterBottom>
-              Review Your Micro App
+              {t("addMicroApp.reviewTitle")}
             </Typography>
             <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
               <Typography variant="subtitle2" color="text.secondary">
-                Basic Information
+                {t("addMicroApp.stepBasic")}
               </Typography>
               <Box sx={{ mt: 1 }}>
                 <Typography variant="body2">
-                  <strong>App ID:</strong> {formData.appId}
+                  <strong>{t("microAppForm.appId")}:</strong> {formData.appId}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Name:</strong> {formData.name}
+                  <strong>{t("microAppForm.name")}:</strong> {formData.name}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Description:</strong> {formData.description}
+                  <strong>{t("microAppForm.description")}:</strong> {formData.description}
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Mandatory:</strong>{" "}
-                  {formData.isMandatory === 1 ? "Yes" : "No"}
+                  <strong>{t("addMicroApp.mandatory")}:</strong>{" "}
+                  {formData.isMandatory === 1 ? t("common.yes") : t("common.no")}
                 </Typography>
               </Box>
             </Paper>
             <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
               <Typography variant="subtitle2" color="text.secondary">
-                Version
+                {t("microAppForm.version")}
               </Typography>
               <Box sx={{ mt: 1 }}>
                 <Typography variant="body2">
-                  <strong>Version:</strong> {formData.version.version} (Build{" "}
-                  {formData.version.build})
+                  <strong>{t("microAppForm.version")}:</strong> {formData.version.version} (
+                  {t("microAppForm.build", { build: formData.version.build })})
                 </Typography>
                 <Typography variant="body2">
-                  <strong>Release Notes:</strong>{" "}
+                  <strong>{t("microAppForm.releaseNotes")}:</strong>{" "}
                   {formData.version.releaseNotes}
                 </Typography>
               </Box>
             </Paper>
             <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
               <Typography variant="subtitle2" color="text.secondary">
-                Roles
+                {t("microAppForm.roles")}
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
                 {formData.roles.map((role) => (
@@ -960,7 +968,7 @@ const AddMicroAppDialog = ({
             {formData.allowedFunctions.length > 0 && (
               <Paper variant="outlined" sx={{ p: 2, mt: 2 }}>
                 <Typography variant="subtitle2" color="text.secondary">
-                  Capabilities
+                  {t("microAppForm.capabilities")}
                 </Typography>
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
                   {formData.allowedFunctions.map((func) => (
@@ -987,7 +995,7 @@ const AddMicroAppDialog = ({
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
       <DialogTitle>
         <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Typography variant="h6">Add New Micro App</Typography>
+          <Typography variant="h6">{t("addMicroApp.title")}</Typography>
           <IconButton onClick={handleClose} size="small">
             <CloseIcon />
           </IconButton>
@@ -996,9 +1004,9 @@ const AddMicroAppDialog = ({
 
       <DialogContent>
         <Stepper activeStep={activeStep} sx={{ pt: 2, pb: 3 }}>
-          {steps.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
+          {steps.map((step) => (
+            <Step key={step}>
+              <StepLabel>{t(step)}</StepLabel>
             </Step>
           ))}
         </Stepper>
@@ -1008,19 +1016,19 @@ const AddMicroAppDialog = ({
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button onClick={handleClose} disabled={loading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Box sx={{ flex: "1 1 auto" }} />
         <Button onClick={handleBack} disabled={activeStep === 0 || loading}>
-          Back
+          {t("common.back")}
         </Button>
         {activeStep === steps.length - 1 ? (
           <Button variant="contained" onClick={handleSubmit} disabled={loading || Object.keys(errors).length > 0} data-testid="add-app-submit">
-            {loading ? "Creating..." : "Create Micro App"}
+            {loading ? t("common.creating") : t("addMicroApp.submit")}
           </Button>
         ) : (
           <Button variant="contained" onClick={handleNext} disabled={loading || hasStepErrors(activeStep)} data-testid="add-app-next">
-            Next
+            {t("common.next")}
           </Button>
         )}
       </DialogActions>

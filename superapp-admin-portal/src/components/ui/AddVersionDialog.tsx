@@ -20,6 +20,7 @@ import { microAppsService, apiService } from "../../services";
 import { useNotification } from "../../context";
 import { validateZipFile } from "../../utils";
 import { isDev } from "../../utils/env";
+import { useTranslation } from "react-i18next";
 
 interface AddVersionDialogProps {
   open: boolean;
@@ -34,6 +35,7 @@ const AddVersionDialog = ({
   onSuccess,
   microApp,
 }: AddVersionDialogProps) => {
+  const { t } = useTranslation();
   // Only bypass uploads in E2E if both e2e-auth=1 and e2e-bypass-uploads=1 are set
   const bypass =
     typeof window !== "undefined" &&
@@ -80,14 +82,14 @@ const AddVersionDialog = ({
       if (!bypass) {
         const validation = await validateZipFile(file);
         if (!validation.valid) {
-          showNotification(validation.error || "Invalid file", "error");
+          showNotification(validation.error || t("addVersion.invalidFile"), "error");
           setPendingFile(undefined);
           return;
         }
       }
 
       setPendingFile(file);
-      showNotification(`Package selected: ${file.name}`, "info");
+      showNotification(t("addVersion.packageSelected", { name: file.name }), "info");
     } else {
       setPendingFile(undefined);
       setFormData((prev) => ({ ...prev, downloadUrl: "" }));
@@ -97,18 +99,20 @@ const AddVersionDialog = ({
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.version.trim()) newErrors.version = "Version is required";
+    if (!formData.version.trim()) newErrors.version = t("microAppForm.versionRequired");
     if (!formData.releaseNotes.trim())
-      newErrors.releaseNotes = "Release notes are required";
+      newErrors.releaseNotes = t("microAppForm.releaseNotesRequired");
     if (!formData.downloadUrl && !pendingFile)
-      newErrors.downloadUrl = "App package (ZIP) is required";
+      newErrors.downloadUrl = t("microAppForm.packageRequired");
 
     // Check if build number already exists (build is the unique identifier)
     const buildExists = microApp.versions?.some(
       (v) => v.build === formData.build,
     );
     if (buildExists) {
-      newErrors.build = `Build ${formData.build} already exists. Please use a different build number.`;
+      newErrors.build = t("addVersion.buildExists", {
+        build: formData.build,
+      });
     }
 
     setErrors(newErrors);
@@ -125,14 +129,14 @@ const AddVersionDialog = ({
 
       // Upload file if pending
       if (pendingFile) {
-        showNotification("Uploading app package...", "info");
+        showNotification(t("microAppForm.uploadingPackage"), "info");
         // Show progress while uploading and yield a tick so UI can render it
         setUploadProgress(10);
         await new Promise((res) => setTimeout(res, 0));
         const result = await apiService.uploadFile(pendingFile);
         finalDownloadUrl = result.url;
         setPendingFile(undefined);
-        showNotification("Package uploaded successfully!", "success");
+        showNotification(t("addVersion.packageUploaded"), "success");
   setUploadProgress(100);
   // Clear progress shortly after completion
   setTimeout(() => setUploadProgress(undefined), 800);
@@ -148,13 +152,13 @@ const AddVersionDialog = ({
       };
 
       await microAppsService.addVersion(microApp.appId, newVersion);
-      showNotification("New version added successfully", "success");
+      showNotification(t("addVersion.added"), "success");
       handleClose();
       onSuccess();
     } catch (error) {
       console.error("Error adding version:", error);
       showNotification(
-        error instanceof Error ? error.message : "Failed to add version",
+        error instanceof Error ? error.message : t("addVersion.addFailed"),
         "error",
       );
     } finally {
@@ -166,7 +170,7 @@ const AddVersionDialog = ({
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         <Box display="flex" alignItems="center" justifyContent="space-between">
-          <Typography variant="h6">Add New Version</Typography>
+          <Typography variant="h6">{t("addVersion.title")}</Typography>
           <IconButton onClick={handleClose} size="small" disabled={loading}>
             <CloseIcon />
           </IconButton>
@@ -176,23 +180,23 @@ const AddVersionDialog = ({
       <DialogContent>
         <Box sx={{ mb: 2, mt: 2 }}>
           <Typography variant="body2" color="text.secondary">
-            Adding new version to: <strong>{microApp.name}</strong>
+            {t("addVersion.addingTo")}: <strong>{microApp.name}</strong>
           </Typography>
           <Typography variant="caption" color="text.secondary" display="block">
-            App ID: {microApp.appId}
+            {t("microAppForm.appId")}: {microApp.appId}
           </Typography>
         </Box>
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <TextField
-            label="Version"
+            label={t("microAppForm.version")}
             placeholder="1.0.0"
             value={formData.version}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, version: e.target.value }))
             }
             error={!!errors.version}
-            helperText={errors.version || "Semantic version (e.g., 1.0.0)"}
+            helperText={errors.version || t("addVersion.versionHelp")}
             fullWidth
             required
             disabled={loading}
@@ -200,7 +204,7 @@ const AddVersionDialog = ({
           />
 
           <TextField
-            label="Build Number"
+            label={t("microAppForm.buildNumber")}
             type="number"
             value={formData.build}
             onChange={(e) =>
@@ -215,8 +219,8 @@ const AddVersionDialog = ({
           />
 
           <TextField
-            label="Release Notes"
-            placeholder="What's new in this version?"
+            label={t("microAppForm.releaseNotes")}
+            placeholder={t("addVersion.notesPlaceholder")}
             value={formData.releaseNotes}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, releaseNotes: e.target.value }))
@@ -233,14 +237,14 @@ const AddVersionDialog = ({
 
           <Paper variant="outlined" sx={{ p: 3 }}>
             <Typography variant="subtitle2" gutterBottom>
-              App Package (ZIP) *
+              {t("addVersion.packageTitle")}
             </Typography>
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ display: "block", mb: 1 }}
             >
-              Upload the ZIP file containing the app bundle
+              {t("addVersion.packageHelp")}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}>
               <Button
@@ -249,7 +253,7 @@ const AddVersionDialog = ({
                 startIcon={<CloudUploadIcon />}
                 disabled={!!uploadProgress || loading}
               >
-                Upload ZIP
+                {t("microAppForm.uploadZip")}
                 <input
                   type="file"
                   hidden
@@ -263,7 +267,7 @@ const AddVersionDialog = ({
               </Button>
               {pendingFile && !formData.downloadUrl && (
                 <Chip
-                  label={`Selected: ${pendingFile.name}`}
+                  label={t("common.selectedFile", { name: pendingFile.name })}
                   color="info"
                   size="small"
                   onDelete={() => handleFileSelect(null)}
@@ -271,7 +275,7 @@ const AddVersionDialog = ({
               )}
               {formData.downloadUrl && (
                 <Chip
-                  label="Uploaded"
+                  label={t("common.uploaded")}
                   color="success"
                   size="small"
                   onDelete={() => {
@@ -294,7 +298,7 @@ const AddVersionDialog = ({
                   sx={{ mt: 0.5, display: "block" }}
                   data-testid="add-version-uploading"
                 >
-                  Uploading...
+                  {t("addVersion.uploading")}
                 </Typography>
               </>
             )}
@@ -313,10 +317,10 @@ const AddVersionDialog = ({
 
       <DialogActions sx={{ px: 3, pb: 3 }}>
         <Button onClick={handleClose} disabled={loading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
   <Button variant="contained" onClick={handleSubmit} disabled={loading} data-testid="add-version-submit">
-          {loading ? "Adding..." : "Add Version"}
+          {loading ? t("addVersion.adding") : t("addVersion.submit")}
         </Button>
       </DialogActions>
     </Dialog>
