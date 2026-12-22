@@ -26,6 +26,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/api/v1/dto"
 	"github.com/opensuperapp/opensuperapp/backend-services/core/internal/auth"
@@ -87,8 +88,20 @@ func (h *TokenHandler) ExchangeToken(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	// Only issue tokens for microapps the user's groups have access to
+	authorizedAppIDs, err := getMicroAppIDsByGroups(h.db.WithContext(r.Context()), userInfo.Groups)
+	if err != nil {
+		slog.Error(errFailedToGetAuthorizedAppIDs, "error", err, "groups", userInfo.Groups)
+		http.Error(w, errFailedToValidateMicroApp, http.StatusInternalServerError)
+		return
+	}
+	if !slices.Contains(authorizedAppIDs, microapp.MicroAppID) {
+		slog.Warn(errUserNotAuthorizedToAccessApp, "appID", req.MicroappID, "email", userInfo.Email, "groups", userInfo.Groups)
+		http.Error(w, errForbidden, http.StatusForbidden)
+		return
+	}
 	// Call internal IDP to generate microapp-scoped token
-	token, expiresIn, err := h.requestMicroappToken(r.Context(), userInfo.Email, req.MicroappID, req.Scope)
+	token, expiresIn, err := h.requestMicroappToken(r.Context(), userInfo.Email, microapp.MicroAppID, req.Scope)
 	if err != nil {
 		slog.Error("Failed to exchange token", "error", err, "user", userInfo.Email, "microapp", req.MicroappID)
 		http.Error(w, errServerError, http.StatusInternalServerError)
